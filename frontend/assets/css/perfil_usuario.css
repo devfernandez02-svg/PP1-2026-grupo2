@@ -39,7 +39,7 @@ main.perfil-container{
 
   
   background-color: var(--azul-header);
-  background-image:  url('/frontend/assets/img/foto_comida.png'); 
+  background-image:  url('../img/foto_comida.png'); 
   background-size: cover;
   background-position: center;
 
@@ -184,6 +184,12 @@ textarea.campo-input{
 
 .campo-input:focus{
   outline:none;
+}
+
+/* Campo con error de validación (lo marca perfil.js) */
+#modoEdicion:checked ~ form .campo-input.campo-input--error,
+#modoEdicion:checked ~ .perfil-avatar-wrapper .perfil-nombre-input.campo-input--error{
+  box-shadow: 0 0 0 2px #d9534f inset;
 }
 
 /* Botones de acción, solo visibles en modo edición */

@@ -225,6 +225,32 @@ a {
   border-color: #D4A843;
 }
 
+/* ── Disponibilidad: la etiqueta va sobre la foto ── */
+.card-img-wrap {
+  position: relative;
+}
+
+/* ── Plato agotado: se ve apagado y no se puede elegir ── */
+.dish-card--agotada .card-img {
+  filter: grayscale(0.85);
+}
+
+.dish-card--agotada .card-desc,
+.dish-card--agotada .card-title {
+  opacity: 0.7;
+}
+
+.card-btn:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+  transform: none;
+}
+
+.mensaje-error a {
+  color: inherit;
+  text-decoration: underline;
+}
+
 /* ── Mensajes de día sin platos / error de carga ── */
 .mensaje-vacio,
 .mensaje-error {

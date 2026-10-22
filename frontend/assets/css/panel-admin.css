@@ -1,0 +1,137 @@
+/* ══════════════════════════════════════════════
+   PANEL DEL ADMINISTRADOR (Pantalla 11)
+   Se apoya en style-generar-consolidado.css (header, fondo,
+   footer) y suma las tarjetas, con la misma paleta:
+   verde #2e962e · gris #6b7280 · rojo #c91c1c · azul #071b55
+   ══════════════════════════════════════════════ */
+
+/* ── Resumen rápido ── */
+.resumen-rapido{
+display:grid;
+grid-template-columns:repeat(4, 1fr);
+gap:18px;
+margin-bottom:35px;
+}
+
+.dato{
+background:white;
+color:black;
+border-radius:12px;
+padding:22px 18px;
+display:flex;
+flex-direction:column;
+gap:6px;
+text-align:center;
+}
+
+.dato__valor{
+font-size:38px;
+font-weight:bold;
+color:#071b55;
+line-height:1.1;
+}
+
+.dato__valor--texto{
+font-size:24px;
+}
+
+.dato__titulo{
+font-size:15px;
+color:#444;
+}
+
+/* ── Accesos ── */
+.accesos{
+display:grid;
+grid-template-columns:repeat(2, 1fr);
+gap:22px;
+}
+
+.acceso{
+position:relative;
+display:flex;
+flex-direction:column;
+gap:10px;
+padding:28px 28px 24px;
+background:white;
+color:black;
+text-decoration:none;
+border-radius:12px;
+border-left:8px solid #6b7280;
+transition:transform .15s ease, box-shadow .2s ease;
+}
+
+.acceso:hover,
+.acceso:focus-visible{
+transform:translateY(-4px);
+box-shadow:0 12px 28px rgba(0,0,0,.35);
+outline:none;
+}
+
+.acceso svg{
+width:36px;
+height:36px;
+fill:none;
+stroke:currentColor;
+stroke-width:1.8;
+stroke-linecap:round;
+stroke-linejoin:round;
+}
+
+.acceso h2{
+font-size:24px;
+}
+
+.acceso p{
+font-size:16px;
+color:#444;
+line-height:1.45;
+flex:1;
+}
+
+.acceso__ir{
+align-self:flex-start;
+margin-top:6px;
+padding:10px 18px;
+border-radius:7px;
+color:white;
+font-weight:bold;
+font-size:14px;
+background:#6b7280;
+}
+
+.acceso--verde{ border-left-color:#2e962e; }
+.acceso--verde svg{ color:#2e962e; }
+.acceso--verde .acceso__ir{ background:#2e962e; }
+
+.acceso--rojo{ border-left-color:#c91c1c; }
+.acceso--rojo svg{ color:#c91c1c; }
+.acceso--rojo .acceso__ir{ background:#c91c1c; }
+
+.acceso--gris svg{ color:#6b7280; }
+
+.acceso--azul{ border-left-color:#071b55; }
+.acceso--azul svg{ color:#071b55; }
+.acceso--azul .acceso__ir{ background:#071b55; }
+
+/* ── Responsive ── */
+@media (max-width:850px){
+.resumen-rapido{
+grid-template-columns:repeat(2, 1fr);
+}
+}
+
+@media (max-width:600px){
+.accesos{
+grid-template-columns:1fr;
+}
+.dato__valor{
+font-size:30px;
+}
+.dato__valor--texto{
+font-size:20px;
+}
+.acceso{
+padding:22px 20px 20px;
+}
+}

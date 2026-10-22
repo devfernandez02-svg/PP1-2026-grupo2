@@ -11,9 +11,23 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
 
 <!-- Estilos propios de la pantalla de perfil -->
-<link rel="stylesheet" href="/frontend/assets/css/perfil_usuario.css">
+<link rel="stylesheet" href="assets/css/perfil_usuario.css">
+<link rel="stylesheet" href="assets/css/comun.css">
 </head>
-<body>
+<body data-roles="EMPLEADO,ADMIN">
+
+<!-- ═══ NAVEGACIÓN: volver / cerrar sesión (lógica en sesion.js) ═══ -->
+<!-- Sin data-destino: si no hay historial vuelve al inicio del rol (empleado o admin) -->
+<nav class="nav-sesion" aria-label="Navegación de sesión">
+  <button type="button" class="nav-sesion__btn" data-accion="volver">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+    <span class="nav-sesion__texto">Volver</span>
+  </button>
+  <button type="button" class="nav-sesion__btn nav-sesion__btn--salir" data-accion="cerrar-sesion">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+    <span class="nav-sesion__texto">Cerrar sesión</span>
+  </button>
+</nav>
 
 <!-- ===================== HEADER ===================== -->
 
@@ -24,27 +38,29 @@
 <!-- ===================== CONTENIDO ===================== -->
 <main class="perfil-container">
 
-
+  <!-- Checkbox que activa el "modo edición" (estilos en perfil_usuario.css).
+       perfil.js lo usa para restaurar los datos al cancelar y para guardar. -->
   <input type="checkbox" id="modoEdicion">
 
   <div class="perfil-avatar-wrapper">
-    <!-- Apartado vacío para colocar la foto de perfil que quieras. -->
-    <div class="perfil-avatar-placeholder">
+    <!-- Foto de perfil: en modo edición, un clic permite elegir una imagen. -->
+    <div class="perfil-avatar-placeholder" title="Foto de perfil">
       <span>Foto de perfil</span>
     </div>
+    <input type="file" id="inputFoto" accept="image/*" hidden>
 
-    <input type="text" class="perfil-nombre-input" value="Carlos Perez" tabindex="-1">
+    <input type="text" id="nombre" class="perfil-nombre-input" value="Carlos Perez" tabindex="-1" aria-label="Nombre completo" maxlength="60">
 
     <label for="modoEdicion" class="btn-editar" title="Editar perfil">
       <i class="fa-solid fa-pen"></i>
     </label>
   </div>
 
-  <form id="formPerfil">
+  <form id="formPerfil" novalidate>
     <div class="row">
       <div class="col-md-6">
         <label class="campo-label" for="fechaNacimiento">Fecha de nacimiento:</label>
-        <input type="text" id="fechaNacimiento" class="campo-input" value="06/04/1996" tabindex="-1">
+        <input type="text" id="fechaNacimiento" class="campo-input" value="06/04/1996" tabindex="-1" placeholder="dd/mm/aaaa" maxlength="10">
       </div>
       <div class="col-md-6">
         <label class="campo-label" for="email">Email:</label>
@@ -55,16 +71,16 @@
     <div class="row">
       <div class="col-md-6">
         <label class="campo-label" for="dni">DNI</label>
-        <input type="text" id="dni" class="campo-input" value="11200300" tabindex="-1">
+        <input type="text" id="dni" class="campo-input" value="11200300" tabindex="-1" inputmode="numeric" maxlength="8">
       </div>
       <div class="col-md-6">
         <label class="campo-label" for="telefono">N° Telefonico</label>
-        <input type="text" id="telefono" class="campo-input" value="3422222222" tabindex="-1">
+        <input type="text" id="telefono" class="campo-input" value="3422222222" tabindex="-1" inputmode="tel" maxlength="15">
       </div>
     </div>
 
     <label class="campo-label" for="comentarios">Comentarios:</label>
-    <textarea id="comentarios" class="campo-input" tabindex="-1">Alergias y/o preferencias sobre alimentos</textarea>
+    <textarea id="comentarios" class="campo-input" tabindex="-1" maxlength="300" placeholder="Alergias y/o preferencias sobre alimentos"></textarea>
 
     <div class="acciones-guardar">
       <!-- Este label apunta al mismo checkbox: al hacer clic, cierra el modo edición -->
@@ -84,5 +100,8 @@
   <p>&copy; 2026 Aromas Light. Todos los derechos reservados.</p>
 </footer>
 
+<script src="assets/JS/api.js"></script>
+<script src="assets/JS/sesion.js"></script>
+<script src="assets/JS/perfil.js"></script>
 </body>
 </html>

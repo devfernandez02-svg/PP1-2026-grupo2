@@ -37,7 +37,7 @@ body {
   justify-content: center;
   padding: 20px;
   background-color: var(--color-header);
-  background-image: url("/frontend/assets/img/foto_comida.png");
+  background-image: url("../img/foto_comida.png");
   background-repeat: no-repeat;
   background-position: center;
   background-size: cover;
@@ -128,6 +128,34 @@ main {
   color: #555;
   transform: translateY(-50%);
   pointer-events: none;
+}
+
+/* El ojo de la contraseña sí recibe clics */
+.input-icon .icon--accion {
+  pointer-events: auto;
+  cursor: pointer;
+  transition: color 0.15s ease;
+}
+
+.input-icon .icon--accion:hover,
+.input-icon .icon--activo {
+  color: var(--color-naranja);
+}
+
+/* Validación (registro.js) */
+.form-group input.input-error {
+  border-color: #d93025;
+}
+
+.error-campo {
+  margin-top: 6px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #d93025;
+}
+
+.error-campo:empty {
+  display: none;
 }
 
 .form-footer {

@@ -5,15 +5,28 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Aromas Light - Recuperar contraseña</title>
   <link href="https://fonts.googleapis.com/css2?family=Ubuntu:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="/frontend/assets/css/recuperar-contraseña-styles.css">
+  <link rel="stylesheet" href="assets/css/recuperar-contraseña-styles.css">
+  <link rel="stylesheet" href="assets/css/comun.css">
+  <link rel="icon" type="image/x-icon" href="assets/img/logo.jpeg">
 </head>
 <body>
+
+  <!-- ═══ NAVEGACIÓN: volver / cerrar sesión (lógica en sesion.js) ═══ -->
+  <nav class="nav-sesion" aria-label="Navegación">
+    <button type="button" class="nav-sesion__btn" data-accion="volver" data-destino="Pantalla_1-login.html">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+      <span class="nav-sesion__texto">Volver</span>
+    </button>
+    <button type="button" class="nav-sesion__btn nav-sesion__btn--salir" data-accion="cerrar-sesion">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      <span class="nav-sesion__texto">Cerrar sesión</span>
+    </button>
+  </nav>
 
   <main class="panel">
 
     <div class="logo">
-      <!-- Poné acá tu logo -->
-      <img src="/frontend/assets/img/logo.jpeg" alt="Aromas Light Viandas">
+      <img src="assets/img/logo.jpeg" alt="Aromas Light Viandas">
     </div>
 
     <section class="textos">
@@ -23,12 +36,13 @@
 
     <form class="formulario" novalidate action="#" method="post">
       <label for="email">Email:</label>
-      <input type="text" id="email" name="email" required>
+      <input type="text" id="email" name="email" required autocomplete="email">
       <p id="errorEmail"></p>
+      <p id="mensajeExito" role="status"></p>
       <button type="submit">Recuperar contraseña</button>
     </form>
 
-    <a href="/frontend/Pantalla_1-login.html" class="volver">
+    <a href="Pantalla_1-login.html" class="volver">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
         <circle cx="12" cy="12" r="10.5"/>
         <path d="M18 12H6"/>
@@ -36,8 +50,10 @@
       </svg>
       Volver
     </a>
- <script src="/frontend/assets/JS/recuperar-contraseña.js"></script>
   </main>
 
+  <script src="assets/JS/api.js"></script>
+  <script src="assets/JS/sesion.js"></script>
+  <script src="assets/JS/recuperar-contraseña.js"></script>
 </body>
 </html>

@@ -23,10 +23,23 @@
   >
 
   <!-- Estilos propios -->
-  <link rel="stylesheet" href="/frontend/assets/css/calendario-feriado.css">
-</head>
+  <link rel="stylesheet" href="assets/css/calendario-feriado.css">
+  <link rel="stylesheet" href="assets/css/comun.css">
   <link rel="icon" type="image/x-icon" href="assets/img/logo.jpeg">
-<body>
+</head>
+<body data-roles="ADMIN">
+
+  <!-- ═══ NAVEGACIÓN: volver / cerrar sesión (lógica en sesion.js) ═══ -->
+  <nav class="nav-sesion" aria-label="Navegación de sesión">
+    <button type="button" class="nav-sesion__btn" data-accion="volver" data-destino="Pantalla_11-panel-admin.html">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+      <span class="nav-sesion__texto">Volver</span>
+    </button>
+    <button type="button" class="nav-sesion__btn nav-sesion__btn--salir" data-accion="cerrar-sesion">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      <span class="nav-sesion__texto">Cerrar sesión</span>
+    </button>
+  </nav>
 
   <!-- ===================== HEADER ===================== -->
 
@@ -54,20 +67,20 @@
       <div class="calendario-box">
 
         <div class="calendario-navegacion">
-          <button type="button" class="btn-mes" aria-label="Mes anterior">
+          <button type="button" class="btn-mes" id="btn-mes-anterior" aria-label="Mes anterior">
             <i class="fa-solid fa-chevron-left"></i>
           </button>
 
-          <h3>AGOSTO 2026</h3>
+          <h3 id="titulo-mes" aria-live="polite">AGOSTO 2026</h3>
 
-          <button type="button" class="btn-mes" aria-label="Mes siguiente">
+          <button type="button" class="btn-mes" id="btn-mes-siguiente" aria-label="Mes siguiente">
             <i class="fa-solid fa-chevron-right"></i>
           </button>
         </div>
 
-        <div class="tabla-calendario">
+        <div class="tabla-calendario" id="tabla-calendario">
 
-          <!-- Días de la semana -->
+          <!-- Días de la semana (fijos) -->
           <div class="nombre-dia">Lun</div>
           <div class="nombre-dia">Mar</div>
           <div class="nombre-dia">Mié</div>
@@ -76,61 +89,8 @@
           <div class="nombre-dia fin-semana">Sáb</div>
           <div class="nombre-dia fin-semana">Dom</div>
 
-          <!-- Espacios vacíos antes del 1 de agosto -->
-          <div class="dia vacio"></div>
-          <div class="dia vacio"></div>
-          <div class="dia vacio"></div>
-          <div class="dia vacio"></div>
-          <div class="dia vacio"></div>
-
-          <button type="button" class="dia fin-semana">1</button>
-          <button type="button" class="dia fin-semana">2</button>
-
-          <!-- Segunda fila -->
-          <button type="button" class="dia">3</button>
-          <button type="button" class="dia">4</button>
-          <button type="button" class="dia">5</button>
-          <button type="button" class="dia">6</button>
-          <button type="button" class="dia">7</button>
-          <button type="button" class="dia fin-semana">8</button>
-          <button type="button" class="dia fin-semana">9</button>
-
-          <!-- Tercera fila -->
-          <button type="button" class="dia">10</button>
-          <button type="button" class="dia">11</button>
-          <button type="button" class="dia">12</button>
-          <button type="button" class="dia">13</button>
-          <button type="button" class="dia">14</button>
-          <button type="button" class="dia fin-semana">15</button>
-          <button type="button" class="dia fin-semana">16</button>
-
-          <!-- Cuarta fila -->
-          <button type="button" class="dia feriado seleccionado">17</button>
-          <button type="button" class="dia">18</button>
-          <button type="button" class="dia">19</button>
-          <button type="button" class="dia">20</button>
-          <button type="button" class="dia">21</button>
-          <button type="button" class="dia fin-semana">22</button>
-          <button type="button" class="dia fin-semana">23</button>
-
-          <!-- Quinta fila -->
-          <button type="button" class="dia">24</button>
-          <button type="button" class="dia">25</button>
-          <button type="button" class="dia">26</button>
-          <button type="button" class="dia">27</button>
-          <button type="button" class="dia">28</button>
-          <button type="button" class="dia fin-semana">29</button>
-          <button type="button" class="dia fin-semana">30</button>
-
-          <!-- Sexta fila -->
-          <button type="button" class="dia">31</button>
-
-          <div class="dia vacio"></div>
-          <div class="dia vacio"></div>
-          <div class="dia vacio"></div>
-          <div class="dia vacio"></div>
-          <div class="dia vacio"></div>
-          <div class="dia vacio"></div>
+          <!-- Los días del mes los genera calendario-feriado.js
+               (button.dia / .fin-semana / .feriado / .seleccionado / div.dia.vacio) -->
 
         </div>
 
@@ -154,7 +114,7 @@
 
         <h3>DETALLE DEL DÍA SELECCIONADO</h3>
 
-        <form>
+        <form id="form-feriado" novalidate>
 
           <div class="campo-grupo">
             <label for="fecha">Fecha:</label>
@@ -162,7 +122,8 @@
             <input
               type="text"
               id="fecha"
-              value="17/08/2026"
+              value=""
+              placeholder="Seleccioná un día del calendario"
               readonly
             >
           </div>
@@ -175,7 +136,6 @@
                 type="radio"
                 name="estado"
                 value="feriado"
-                checked
               >
               Feriado
             </label>
@@ -185,6 +145,7 @@
                 type="radio"
                 name="estado"
                 value="habil"
+                checked
               >
               Día hábil
             </label>
@@ -196,6 +157,7 @@
             <textarea
               id="motivo"
               rows="5"
+              maxlength="120"
               placeholder="Ingrese el motivo del feriado"
             ></textarea>
           </div>
@@ -241,5 +203,8 @@
     </p>
   </footer>
 
+  <script src="assets/JS/api.js"></script>
+  <script src="assets/JS/sesion.js"></script>
+  <script src="assets/JS/calendario-feriado.js"></script>
 </body>
 </html>

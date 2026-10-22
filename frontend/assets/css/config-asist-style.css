@@ -52,7 +52,7 @@ body {
 
 header {
   background: #a8d8ea;
- background-image: url('/frontend/assets/img/foto_comida.png');
+ background-image: url('../img/foto_comida.png');
   background-size: cover;
   background-position: center;
   display: flex;
@@ -263,6 +263,8 @@ footer {
   .header-img-left, .header-img-right { display: none; }
   .header-icons { margin-left: 0; }
   .header-arrow { margin-right: 0; }
+  /* deja lugar arriba para los botones Volver / Cerrar sesión (comun.css) */
+  header { height: auto; min-height: 110px; padding: 58px 16px 14px; }
 }
 
 /* ── Mensaje de validación de días ── */

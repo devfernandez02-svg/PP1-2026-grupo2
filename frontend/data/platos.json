@@ -5,7 +5,9 @@
     "titulo": "Guiso de Arroz",
     "imagen": "assets/img/guizo.jfif",
     "alt": "Guiso de arroz con carne",
-    "descripcion": "Guiso de arroz con carne molida, salsa roja, cebolla, morrón y ajo."
+    "descripcion": "Guiso de arroz con carne molida, salsa roja, cebolla, morrón y ajo.",
+    "stock": 25,
+    "publicado": true
   },
   {
     "id": "lun-02",
@@ -13,24 +15,78 @@
     "titulo": "Milanesa de Pollo con Puré",
     "imagen": "assets/img/suprema.webp",
     "alt": "Milanesa de pollo con puré de papa",
-    "descripcion": "Milanesa de pollo al horno acompañada con puré de papa casero."
+    "descripcion": "Milanesa de pollo al horno acompañada con puré de papa casero.",
+    "stock": 30,
+    "publicado": true
+  },
+  {
+    "id": "lun-03",
+    "dia": "lunes",
+    "titulo": "Tallarines",
+    "imagen": "assets/img/tallarines.jpg",
+    "alt": "Tallarines con salsa",
+    "descripcion": "Pasta larga clásica, suave y en su punto justo de cocción. Acompañados con la salsa que más te guste y queso rallado.",
+    "stock": 3,
+    "publicado": true
   },
   {
     "id": "mar-01",
     "dia": "martes",
     "titulo": "Tarta de Jamon y Queso",
     "imagen": "assets/img/tarta.jfif",
-    "alt": "Tarta de acelga y cebolla",
-    "descripcion": "Tarta de acelga, cebolla y queso, con masa integral, acompañada de ensalada."
+    "alt": "Tarta de jamón y queso",
+    "descripcion": "Masa casera bien crocante, rellena con abundante jamón cocido y una mezcla de quesos derretidos.",
+    "stock": 20,
+    "publicado": true
   },
-{
+  {
+    "id": "mar-02",
+    "dia": "martes",
+    "titulo": "Pastel de Papa",
+    "imagen": "assets/img/pastelpapa.jpg",
+    "alt": "Pastel de papa",
+    "descripcion": "Carne vacuna picada con cebolla, morrón y especias, cubierta por puré de papas gratinado al horno.",
+    "stock": 18,
+    "publicado": true
+  },
+  {
     "id": "mier-01",
     "dia": "miercoles",
     "titulo": "Tarta de Verdura",
     "imagen": "assets/img/tarta-de-verduras.webp",
     "alt": "Tarta de acelga y cebolla",
-    "descripcion": "Tarta de acelga, cebolla y queso, con masa integral, acompañada de ensalada."
+    "descripcion": "Tarta de acelga, cebolla y queso, con masa integral, acompañada de ensalada.",
+    "stock": 22,
+    "publicado": true
+  },
+  {
+    "id": "jue-01",
+    "dia": "jueves",
+    "titulo": "Pizza",
+    "imagen": "assets/img/n9YGrfD3a_2000x1500__1.jpg",
+    "alt": "Pizza de muzzarella",
+    "descripcion": "Masa casera bien dorada, salsa de tomates seleccionados y una capa irresistible de muzzarella.",
+    "stock": 0,
+    "publicado": true
+  },
+  {
+    "id": "jue-02",
+    "dia": "jueves",
+    "titulo": "Suprema con Puré",
+    "imagen": "assets/img/Suprema.png",
+    "alt": "Suprema de pollo con puré",
+    "descripcion": "Suprema de pollo al horno acompañada de puré de papas clásico y suave.",
+    "stock": 15,
+    "publicado": true
+  },
+  {
+    "id": "vie-01",
+    "dia": "viernes",
+    "titulo": "Guiso de Arroz",
+    "imagen": "assets/img/guizo.jfif",
+    "alt": "Guiso de arroz con carne",
+    "descripcion": "Guiso de arroz con carne molida, salsa roja, cebolla, morrón y ajo.",
+    "stock": 20,
+    "publicado": true
   }
-
-
 ]

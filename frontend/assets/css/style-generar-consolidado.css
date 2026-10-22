@@ -36,10 +36,20 @@ align-items:center;
 
 .header-icons{
 position:absolute;
-left:40px;
+left:136px; /* a la derecha del botón "Volver" (comun.css) */
 top:50%;
 transform:translateY(-50%);
 z-index:2;
+}
+
+/* En pantallas angostas pasa debajo del botón "Volver" */
+@media (max-width:900px){
+.header-icons{
+left:16px;
+top:auto;
+bottom:6px;
+transform:none;
+}
 }
 
 .icon-btn {
@@ -206,4 +216,38 @@ text-align:center;
 }
 footer p{
 margin:5px 0;
+}
+
+/* ── Responsive (también lo usan las pantallas 11 y 12) ── */
+.tabla-consolidado{
+overflow-x:auto;
+}
+
+@media (max-width:600px){
+.navbar h1{
+font-size:28px;
+letter-spacing:2px;
+}
+.header-icons{
+left:10px;
+}
+.contenedor{
+padding:22px 16px;
+}
+.encabezado-pantalla h1{
+font-size:26px;
+}
+.encabezado-pantalla p{
+font-size:16px;
+}
+.botones{
+flex-wrap:wrap;
+}
+.tabla-consolidado h2{
+font-size:24px;
+}
+th,td{
+padding:10px;
+font-size:14px;
+}
 }

@@ -5,6 +5,9 @@ const ICONO_CHECK = `
   </svg>
 `;
 
+// Atajo para escapar texto antes de meterlo en un innerHTML
+const esc = Utils.escaparHTML;
+
 /* ══════════════════════════════════════════════
    DÍAS RECIBIDOS
    La pantalla recibe los días a mostrar. Acá se leen
@@ -14,7 +17,7 @@ const ICONO_CHECK = `
    ══════════════════════════════════════════════ */
 // Días permitidos, en el orden en que se muestran en pantalla.
 // Sirve como "lista blanca": cualquier otro valor de la URL se descarta.
-const DIAS_VALIDOS = ['lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado'];
+const DIAS_VALIDOS = Utils.DIAS;
 
 // "  Miércoles " -> "miercoles" (sin tildes, sin espacios, en minúsculas)
 function normalizarDia(texto) {
@@ -22,12 +25,13 @@ function normalizarDia(texto) {
     .trim()
     .toLowerCase()
     .normalize('NFD')
-    .replace(/[\u0300-\u036f]/g, '');
+    .replace(/[̀-ͯ]/g, '');
 }
 
+const PARAMETROS = new URLSearchParams(window.location.search);
+
 function obtenerDiasRecibidos() {
-  const params = new URLSearchParams(window.location.search);
-  const diasParam = params.get('dias');
+  const diasParam = PARAMETROS.get('dias');
 
   // Si no llegó el parámetro NO se inventan días: se devuelve vacío
   // y cargarPlatos() muestra un aviso en lugar de todo el menú.
@@ -43,6 +47,20 @@ function obtenerDiasRecibidos() {
 // Días que se van a mostrar. Nunca se reasigna.
 const DIAS_RECIBIDOS = obtenerDiasRecibidos();
 
+// Si viene ?pedido=ID se está modificando un pedido existente.
+const ID_PEDIDO = PARAMETROS.get('pedido');
+
+// Fecha real de cada día de la semana para la que se pide (lunes a sábado próximos).
+// Si se modifica un pedido existente, se reemplaza por la semana de ese pedido.
+let FECHAS_SEMANA = Utils.semanaDePedido();
+
+// El domingo anterior al lunes "semana" hace que semanaDePedido() devuelva esa semana.
+function semanaDesdeLunes(lunesISO) {
+  const domingo = Utils.desdeISO(lunesISO);
+  domingo.setDate(domingo.getDate() - 1);
+  return Utils.semanaDePedido(domingo);
+}
+
 const NOMBRES_DIA = {
   lunes: 'LUNES',
   martes: 'MARTES',
@@ -52,18 +70,13 @@ const NOMBRES_DIA = {
   sabado: 'SÁBADO'
 };
 
-// Días que efectivamente tienen al menos un plato cargado.
+// Días que efectivamente tienen al menos un plato cargado (y no son feriado).
 // Solo a estos se les va a exigir una selección al guardar el pedido.
 let diasConPlatosDisponibles = [];
 
 /* ══════════════════════════════════════════════
    ESTADO DEL PEDIDO
    ══════════════════════════════════════════════ */
-// "Base de datos" en memoria por ahora. El día de mañana,
-// guardarPedido() puede cambiar a un fetch y esta línea
-// puede seguir existiendo como caché local si querés.
-const pedidos = [];
-
 // El pedido que el usuario armó con las tarjetas, mostrado en
 // el popup, pero que todavía NO se confirmó ni se guardó.
 let pedidoPendiente = null;
@@ -71,7 +84,6 @@ let pedidoPendiente = null;
 const dialogResumen = document.querySelector('#modal-resumen');
 const formPedido = document.querySelector('#form-pedido');
 const listaResumen = document.querySelector('#resumen-lista');
-//const inputComentarios = document.querySelector('#comentarios');
 const dialogError = document.querySelector('#modal-error');
 const mensajeErrorTexto = document.querySelector('#mensaje-error-texto');
 
@@ -84,7 +96,7 @@ function crearSeccionDia(dia) {
     <section class="day-section" data-dia="${dia}">
       <div class="day-header">
         <div class="day-line"></div>
-        <h2 class="day-title">${nombre}</h2>
+        <h2 class="day-title">${nombre} ${Utils.formatearCorta(FECHAS_SEMANA[dia])}</h2>
         <div class="day-line"></div>
       </div>
       <div class="cards-grid" id="grid-${dia}"></div>
@@ -97,17 +109,27 @@ function crearContenedoresDias() {
   contenedor.innerHTML = DIAS_RECIBIDOS.map(crearSeccionDia).join('');
 }
 
+// Etiqueta de disponibilidad (HU-15): agotado o pocas unidades.
+function crearBadgeStock(plato) {
+  if (typeof plato.stock !== 'number') return '';
+  if (plato.stock <= 0) return '<span class="card-badge">Agotado</span>';
+  if (plato.stock <= 5) return `<span class="card-badge">Quedan ${plato.stock}</span>`;
+  return '';
+}
+
 function crearTarjeta(plato) {
+  const agotado = typeof plato.stock === 'number' && plato.stock <= 0;
   return `
-  <article class="dish-card" data-dia="${plato.dia}" data-titulo="${plato.titulo}">
-    <h3 class="card-title">${plato.titulo}</h3>
+  <article class="dish-card${agotado ? ' dish-card--agotada' : ''}" data-dia="${esc(plato.dia)}" data-id="${esc(plato.id)}" data-titulo="${esc(plato.titulo)}">
+    <h3 class="card-title">${esc(plato.titulo)}</h3>
     <div class="card-img-wrap">
-      <img src="${plato.imagen}" alt="${plato.alt}" class="card-img" />
+      ${crearBadgeStock(plato)}
+      <img src="${esc(plato.imagen)}" alt="${esc(plato.alt || plato.titulo)}" class="card-img" />
     </div>
-    <p class="card-desc">${plato.descripcion}</p>
-    <button class="card-btn" type="button" aria-label="Seleccionar plato" data-dia="${plato.dia}" data-titulo="${plato.titulo}">
+    <p class="card-desc">${esc(plato.descripcion)}</p>
+    <button class="card-btn" type="button" aria-label="Seleccionar ${esc(plato.titulo)}" ${agotado ? 'disabled' : ''}>
       ${ICONO_CHECK}
-      <span class="card-btn-label">Seleccionar</span>
+      <span class="card-btn-label">${agotado ? 'Sin stock' : 'Seleccionar'}</span>
     </button>
   </article>
   `;
@@ -122,19 +144,19 @@ function renderPlato(lista, selector) {
   contenedor.innerHTML = lista.map(crearTarjeta).join('');
 }
 
-function mostrarErrorDia(dia) {
+function mostrarMensajeDia(dia, texto) {
   const contenedor = document.querySelector(`#grid-${dia}`);
   if (!contenedor) return;
-  contenedor.innerHTML = `<p class="mensaje-vacio">no hay platos asignados para el dia: ${dia}</p>`;
+  contenedor.innerHTML = `<p class="mensaje-vacio">${esc(texto)}</p>`;
 }
 
-function mostrarErrorGeneral(texto) {
+function mostrarErrorGeneral(html) {
   const contenedor = document.querySelector('#dias-container');
-  contenedor.innerHTML = `<p class="mensaje-error">${texto}</p>`;
+  contenedor.innerHTML = `<p class="mensaje-error">${html}</p>`;
 }
 
 /* ══════════════════════════════════════════════
-   CARGA DE PLATOS
+   CARGA DE PLATOS (GET /api/menu?publicado=true + GET /api/feriados)
    ══════════════════════════════════════════════ */
 async function cargarPlatos() {
   // Sin días recibidos no hay nada que mostrar: se avisa y se corta.
@@ -148,27 +170,48 @@ async function cargarPlatos() {
   }
 
   try {
-    const respuesta = await fetch('data/platos.json');
-    if (!respuesta.ok) {
-      throw new Error('No se pudo leer el JSON. Estado: ' + respuesta.status);
+    const [platos, feriados, pedidoExistente] = await Promise.all([
+      Api.Menu.listarPublicado(),
+      Api.Feriados.listar(),
+      ID_PEDIDO ? Api.Pedidos.obtener(ID_PEDIDO).catch(() => null) : null
+    ]);
+
+    if (pedidoExistente) FECHAS_SEMANA = semanaDesdeLunes(pedidoExistente.semana);
+
+    // Sin menú publicado: mensaje informativo (CU Consultar menú, excepción del paso 3)
+    if (platos.length === 0) {
+      mostrarErrorGeneral('Todavía no hay menús publicados para esta semana. Volvé a intentar más tarde.');
+      document.querySelector('.actions-bar').style.display = 'none';
+      return;
     }
-    const platos = await respuesta.json();
+
+    const feriadoPorFecha = new Map(feriados.map(f => [f.fecha, f.motivo]));
 
     crearContenedoresDias();
     diasConPlatosDisponibles = [];
 
     DIAS_RECIBIDOS.forEach(dia => {
-      const platosDelDia = platos.filter(p => p.dia === dia);
+      const fecha = FECHAS_SEMANA[dia];
+      const nombre = NOMBRES_DIA[dia].toLowerCase();
 
-      if (platosDelDia.length === 0) {
-        mostrarErrorDia(dia);
-      } else {
-        renderPlato(platosDelDia, `#grid-${dia}`);
-        diasConPlatosDisponibles.push(dia);
+      // Los feriados aparecen bloqueados (no se reciben pedidos)
+      if (feriadoPorFecha.has(fecha)) {
+        mostrarMensajeDia(dia, `Feriado: ${feriadoPorFecha.get(fecha)}. Ese día no se reciben pedidos.`);
+        return;
       }
+
+      const platosDelDia = platos.filter(p => p.dia === dia);
+      if (platosDelDia.length === 0) {
+        mostrarMensajeDia(dia, `No hay platos asignados para el ${nombre}.`);
+        return;
+      }
+
+      renderPlato(platosDelDia, `#grid-${dia}`);
+      diasConPlatosDisponibles.push(dia);
     });
 
     activarSeleccionDePlatos();
+    if (pedidoExistente) precargarPedido(pedidoExistente);
   } catch (error) {
     console.error('Error al cargar los platos:', error);
     mostrarErrorGeneral('Error al cargar los platos. Intente nuevamente más tarde.');
@@ -183,31 +226,47 @@ function actualizarTextoBoton(boton, seleccionado) {
   label.textContent = seleccionado ? 'Seleccionado' : 'Seleccionar';
 }
 
+function seleccionarTarjeta(tarjeta) {
+  const seccion = tarjeta.closest('.day-section');
+
+  // Como máximo un plato seleccionado por día: se limpia
+  // cualquier otra tarjeta seleccionada dentro de la misma sección.
+  seccion.querySelectorAll('.dish-card--seleccionada').forEach(otra => {
+    otra.classList.remove('dish-card--seleccionada');
+    actualizarTextoBoton(otra.querySelector('.card-btn'), false);
+  });
+
+  tarjeta.classList.add('dish-card--seleccionada');
+  actualizarTextoBoton(tarjeta.querySelector('.card-btn'), true);
+}
+
 function activarSeleccionDePlatos() {
   const contenedor = document.querySelector('#dias-container');
 
   contenedor.addEventListener('click', (evento) => {
     const boton = evento.target.closest('.card-btn');
-    if (!boton) return;
+    if (!boton || boton.disabled) return;
 
     const tarjeta = boton.closest('.dish-card');
-    const seccion = boton.closest('.day-section');
-    if (!tarjeta || !seccion) return;
+    if (!tarjeta) return;
 
-    const yaSeleccionada = tarjeta.classList.contains('dish-card--seleccionada');
-
-    // Como máximo un plato seleccionado por día: se limpia
-    // cualquier otra tarjeta seleccionada dentro de la misma sección.
-    seccion.querySelectorAll('.dish-card--seleccionada').forEach(otra => {
-      otra.classList.remove('dish-card--seleccionada');
-      actualizarTextoBoton(otra.querySelector('.card-btn'), false);
-    });
-
-    if (!yaSeleccionada) {
-      tarjeta.classList.add('dish-card--seleccionada');
-      actualizarTextoBoton(boton, true);
+    // Tocar un plato ya seleccionado lo desmarca
+    if (tarjeta.classList.contains('dish-card--seleccionada')) {
+      tarjeta.classList.remove('dish-card--seleccionada');
+      actualizarTextoBoton(boton, false);
+      return;
     }
+    seleccionarTarjeta(tarjeta);
   });
+}
+
+// Modo "Modificar": marca los platos que ya tenía el pedido.
+function precargarPedido(pedido) {
+  pedido.items.forEach(item => {
+    const tarjeta = document.querySelector(`.dish-card[data-dia="${item.dia}"][data-id="${CSS.escape(item.platoId)}"]`);
+    if (tarjeta) seleccionarTarjeta(tarjeta);
+  });
+  document.querySelector('#btn-guardar').textContent = 'Guardar cambios';
 }
 
 /* ══════════════════════════════════════════════
@@ -224,9 +283,12 @@ function obtenerPedidoSeleccionado() {
       : null;
 
     if (tarjetaSeleccionada) {
-      pedido[dia] = { titulo: tarjetaSeleccionada.dataset.titulo };
+      pedido[dia] = {
+        platoId: tarjetaSeleccionada.dataset.id,
+        titulo: tarjetaSeleccionada.dataset.titulo
+      };
     } else {
-      faltantes.push(dia);
+      faltantes.push(NOMBRES_DIA[dia].toLowerCase());
     }
   });
 
@@ -236,18 +298,17 @@ function obtenerPedidoSeleccionado() {
 /* ══════════════════════════════════════════════
    PASO 2: MOSTRAR EL POPUP CON EL RESUMEN
    ══════════════════════════════════════════════ */
-   
+
 function abrirResumen(pedido) {
   pedidoPendiente = pedido;
 
   listaResumen.innerHTML = Object.entries(pedido)
     .map(([dia, plato]) => {
       const nombreDia = NOMBRES_DIA[dia] || dia.toUpperCase();
-      return `<li><strong>${nombreDia}:</strong> ${plato.titulo}</li>`;
+      return `<li><strong>${nombreDia}:</strong> ${esc(plato.titulo)}</li>`;
     })
     .join('');
 
-  //inputComentarios.value = '';
   dialogResumen.showModal();
 }
 
@@ -284,25 +345,13 @@ document.querySelector('#btn-volver-seleccionar').addEventListener('click', () =
 });
 
 /* ══════════════════════════════════════════════
-   PASO 3: CONFIRMAR Y GUARDAR
+   PASO 3: GUARDAR (POST /api/pedidos o PUT /api/pedidos/{id})
+   El pedido queda en BORRADOR; se confirma en la Pantalla 4.
    ══════════════════════════════════════════════ */
-  
-async function guardarPedido(pedido) {
-  pedidos.push(pedido); // hoy: en memoria
-}
-
-function renderPedidos() {
-  // Por ahora solo lo dejamos ver en consola para comprobar que
-  // se guardó. Más adelante esto puede pintar una lista en pantalla
-  // (por ejemplo, un historial de pedidos del usuario).
-  console.log('Pedidos guardados hasta ahora:', pedidos);
-}
-
-// Aviso centrado de éxito (reemplaza al toast chico de abajo).
-// Se crea desde JS, así no hace falta tocar el HTML.
 const PANTALLA_RESUMEN = 'Pantalla_4-resumen-pedido.html';
-const ESPERA_REDIRECCION_MS = 2000; // tiempo que se ve "Pedido guardado"
+const ESPERA_REDIRECCION_MS = 1500; // tiempo que se ve "Pedido guardado"
 
+// Aviso centrado de éxito. Se crea desde JS, así no hace falta tocar el HTML.
 function mostrarMensajeExito(texto) {
   const aviso = document.createElement('div');
   aviso.className = 'aviso-exito';
@@ -334,8 +383,7 @@ window.addEventListener('pageshow', (evento) => {
 formPedido.addEventListener('submit', async (e) => {
   e.preventDefault(); // evita que el form recargue la página
 
-  // Si por algún motivo no hay pedido pendiente (se envió el
-  // form estando en modo error), no hay nada que guardar.
+  // Si por algún motivo no hay pedido pendiente, no hay nada que guardar.
   if (!pedidoPendiente) {
     dialogResumen.close();
     return;
@@ -345,32 +393,33 @@ formPedido.addEventListener('submit', async (e) => {
   const botonConfirmar = formPedido.querySelector('button[type="submit"]');
   botonConfirmar.disabled = true;
 
-  const nuevoPedido = {
-    platos: pedidoPendiente,
-  //  comentarios: inputComentarios.value.trim(),
-    fecha: new Date().toISOString()
-  };
+  const items = Object.entries(pedidoPendiente).map(([dia, plato]) => ({
+    dia,
+    fecha: FECHAS_SEMANA[dia],
+    platoId: plato.platoId
+  }));
 
-  await guardarPedido(nuevoPedido);
-  renderPedidos();
+  try {
+    const guardado = await Api.Pedidos.guardarBorrador({
+      id: ID_PEDIDO,
+      semana: FECHAS_SEMANA.lunes,
+      items
+    });
 
-  // Armamos la query string con lo que eligió el usuario:
-  // ?lunes=Milanesa&miercoles=Tarta ...
-  // URLSearchParams se encarga de codificar tildes, espacios y símbolos.
-  const params = new URLSearchParams();
-  Object.entries(nuevoPedido.platos).forEach(([dia, plato]) => {
-    params.set(dia, plato.titulo);
-  });
+    dialogResumen.close();
+    pedidoPendiente = null;
 
-  dialogResumen.close();
-  pedidoPendiente = null;
-
-  // Mensaje visible, y recién después de un momento pasamos a la Pantalla 4
-  // LLEVANDO los platos en la URL.
-  mostrarMensajeExito('Pedido guardado');
-  setTimeout(() => {
-    window.location.href = PANTALLA_RESUMEN + '?' + params.toString();
-  }, ESPERA_REDIRECCION_MS);
+    // Mensaje visible, y recién después de un momento pasamos a la Pantalla 4
+    // llevando el id del pedido en la URL.
+    mostrarMensajeExito('Pedido guardado');
+    setTimeout(() => {
+      window.location.href = `${PANTALLA_RESUMEN}?pedido=${encodeURIComponent(guardado.id)}`;
+    }, ESPERA_REDIRECCION_MS);
+  } catch (error) {
+    dialogResumen.close();
+    botonConfirmar.disabled = false;
+    mostrarError(error.message);
+  }
 });
 
 function cancelarPedido() {
@@ -382,7 +431,4 @@ function cancelarPedido() {
 
 document.querySelector('#btn-cancelar').addEventListener('click', cancelarPedido);
 
-
-
-
-cargarPlatos();
+if (Sesion.autorizado) cargarPlatos();

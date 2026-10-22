@@ -1,0 +1,231 @@
+/* ══════════════════════════════════════════════
+   COMUN.CSS — Piezas compartidas por todas las pantallas
+   Usa la paleta de la marca: rojo #C0182A · dorado #D4A843 · negro #1C1C1C
+   ══════════════════════════════════════════════ */
+
+/* ══════════════════════════════════════════════
+   NAVEGACIÓN: Volver / Cerrar sesión
+   Flota sobre las esquinas superiores del header.
+   ══════════════════════════════════════════════ */
+.nav-sesion {
+  position: absolute;
+  top: 16px;
+  left: 16px;
+  right: 16px;
+  z-index: 50;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  pointer-events: none; /* solo los botones reciben clics */
+}
+
+.nav-sesion__btn {
+  pointer-events: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  width: auto;   /* neutraliza reglas globales "button {...}" de algunas pantallas */
+  height: 42px;
+  margin: 0;
+  padding: 0 16px 0 12px;
+  border: none;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.82);
+  color: #111;
+  font-family: inherit;
+  font-size: 0.88rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  cursor: pointer;
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.18);
+  backdrop-filter: blur(4px);
+  transition: background .2s ease, color .2s ease, transform .15s ease;
+}
+
+.nav-sesion__btn svg {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.nav-sesion__btn:hover,
+.nav-sesion__btn:focus-visible {
+  background: #ffffff;
+  transform: scale(1.05);
+  outline: none;
+}
+
+.nav-sesion__btn--salir:hover,
+.nav-sesion__btn--salir:focus-visible {
+  background: #C0182A;
+  color: #ffffff;
+}
+
+.nav-sesion__btn:active {
+  transform: scale(0.96);
+}
+
+/* ══════════════════════════════════════════════
+   AVISO (toast) — UI.aviso()
+   ══════════════════════════════════════════════ */
+.aviso-comun {
+  position: fixed;
+  left: 50%;
+  bottom: 28px;
+  z-index: 2000;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  max-width: min(460px, calc(100vw - 32px));
+  padding: 14px 20px;
+  border-radius: 10px;
+  border-left: 5px solid #D4A843;
+  background: #1C1C1C;
+  color: #ffffff;
+  font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35);
+  opacity: 0;
+  transform: translate(-50%, 20px);
+  transition: opacity .25s ease, transform .25s ease;
+}
+
+.aviso-comun--visible {
+  opacity: 1;
+  transform: translate(-50%, 0);
+}
+
+.aviso-comun svg {
+  width: 22px;
+  height: 22px;
+  flex-shrink: 0;
+  fill: none;
+  stroke: #D4A843;
+  stroke-width: 2.4;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.aviso-comun--exito { border-left-color: #2e962e; }
+.aviso-comun--exito svg { stroke: #4cc04c; }
+
+.aviso-comun--error { border-left-color: #C0182A; }
+.aviso-comun--error svg { stroke: #ff6b6b; }
+
+/* ══════════════════════════════════════════════
+   DIÁLOGO DE CONFIRMACIÓN — UI.confirmar()
+   Mismo formato que los popups de la Pantalla 3.
+   ══════════════════════════════════════════════ */
+.dialogo-comun {
+  border: none;
+  border-radius: 16px;
+  margin: auto;
+  padding: 1.75rem;
+  width: min(380px, 90vw);
+  color: #1C1C1C;
+  font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+  box-shadow: 0 20px 60px rgba(0, 0, 0, 0.35);
+}
+
+.dialogo-comun::backdrop {
+  background: rgba(28, 28, 28, 0.55);
+  backdrop-filter: blur(2px);
+}
+
+.dialogo-comun__texto {
+  margin: 0 0 1.4rem;
+  font-size: 1.05rem;
+  line-height: 1.5;
+  text-align: center;
+}
+
+.dialogo-comun__acciones {
+  display: flex;
+  justify-content: center;
+  gap: 0.75rem;
+}
+
+.dialogo-comun__btn {
+  display: inline-block;
+  width: auto;
+  height: auto;
+  margin: 0;
+  padding: 0.65rem 1.6rem;
+  border: none;
+  border-radius: 8px;
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  cursor: pointer;
+  transition: background .2s, box-shadow .2s, transform .15s;
+}
+
+.dialogo-comun__btn:active { transform: scale(0.98); }
+
+.dialogo-comun__btn--cancelar { background: #6b7280; }
+.dialogo-comun__btn--cancelar:hover { background: #575d68; }
+
+.dialogo-comun__btn--aceptar { background: green; }
+.dialogo-comun__btn--aceptar:hover {
+  background: #0e9515;
+  box-shadow: 0 8px 22px rgba(66, 192, 24, 0.45);
+}
+
+.dialogo-comun__btn--peligro { background: #bf1728; }
+.dialogo-comun__btn--peligro:hover {
+  background: #a01221;
+  box-shadow: 0 8px 22px rgba(192, 24, 42, 0.4);
+}
+
+/* Estado de carga genérico para botones (se agrega desde JS) */
+.esta-cargando {
+  opacity: 0.7;
+  cursor: progress !important;
+}
+
+/* ══════════════════════════════════════════════
+   RESPONSIVE
+   ══════════════════════════════════════════════ */
+@media (max-width: 600px) {
+  .nav-sesion {
+    top: 10px;
+    left: 10px;
+    right: 10px;
+  }
+
+  /* En celulares los botones quedan solo con el ícono */
+  .nav-sesion__btn {
+    width: 42px;
+    padding: 0;
+    justify-content: center;
+  }
+
+  .nav-sesion__texto {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+  }
+
+  .dialogo-comun__acciones {
+    flex-direction: column-reverse;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .aviso-comun,
+  .nav-sesion__btn {
+    transition: none;
+  }
+}

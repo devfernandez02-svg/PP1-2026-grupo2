@@ -1,0 +1,130 @@
+/* ══════════════════════════════════════════════
+   MIS PEDIDOS (Pantalla 13)
+   Se apoya en resumen-pedido.css y reutiliza sus
+   tarjetas (.Dia / .pedido) y botones (.btn-verde / .btn-rojo).
+   ══════════════════════════════════════════════ */
+
+.lista-pedidos {
+  display: flex;
+  flex-direction: column;
+  gap: 2.5rem;
+  margin-top: 2.5rem;
+}
+
+.lista-pedidos > .mensaje {
+  margin: 0 auto;
+}
+
+/* ── Bloque de una semana ── */
+.pedido-semana {
+  background: #ffffff;
+  border: 1px solid rgba(90, 90, 90, 0.2);
+  border-radius: 14px;
+  padding: 1.5rem;
+}
+
+.pedido-semana__cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  padding-bottom: 1.2rem;
+  border-bottom: 1px solid rgba(90, 90, 90, 0.2);
+}
+
+.pedido-semana__info {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.8rem;
+}
+
+.pedido-semana__titulo {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #1C1C1C;
+}
+
+.pedido-semana__acciones {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
+/* El contenedor de días va dentro del bloque, más compacto */
+.pedido-semana .contenedor {
+  margin-top: 1.5rem;
+  gap: 1.5rem;
+}
+
+.pedido-semana .Dia {
+  width: 250px;
+}
+
+.pedido-semana .Dia h3 {
+  font-size: 1.2rem;
+}
+
+.pedido-semana .pedido h4 {
+  font-size: 1.1rem;
+}
+
+.pedido-semana .pedido p {
+  font-size: 0.82rem;
+}
+
+/* ── Estado del pedido ── */
+.estado-pedido {
+  display: inline-block;
+  padding: 0.3rem 0.8rem;
+  border-radius: 20px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.estado-pedido--borrador {
+  background: rgba(212, 168, 67, 0.25);
+  color: #8a6a1c;
+}
+
+.estado-pedido--confirmado {
+  background: rgba(14, 149, 21, 0.15);
+  color: #0b6b0b;
+}
+
+.estado-pedido--finalizado {
+  background: rgba(90, 90, 90, 0.15);
+  color: #5A5A5A;
+}
+
+/* "Nuevo pedido" es un enlace con aspecto de botón */
+a.btn-verde {
+  display: inline-block;
+  text-decoration: none;
+}
+
+@media (max-width: 480px) {
+  .pedido-semana {
+    padding: 1.1rem;
+  }
+
+  .pedido-semana .Dia {
+    width: 100%;
+  }
+
+  .pedido-semana__acciones {
+    width: 100%;
+  }
+
+  .pedido-semana__acciones .btn-chico {
+    flex: 1;
+  }
+
+  a.btn-verde {
+    text-align: center;
+  }
+}

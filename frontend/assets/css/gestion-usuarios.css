@@ -1,0 +1,104 @@
+/* ══════════════════════════════════════════════
+   GESTIÓN DE USUARIOS (Pantalla 12)
+   Se apoya en style-generar-consolidado.css y suma
+   controles de filtro, selector de rol y estados.
+   ══════════════════════════════════════════════ */
+
+.controles-consolidado{
+justify-content:flex-start;
+}
+
+.control-usuarios{
+padding:9px 12px;
+border:none;
+border-radius:7px;
+font-size:15px;
+font-family:inherit;
+min-width:170px;
+}
+
+.control-usuarios:focus{
+outline:3px solid #2e962e;
+}
+
+/* Selector de rol dentro de la tabla */
+.select-rol{
+padding:7px 10px;
+border:1px solid #cccccc;
+border-radius:7px;
+font-family:inherit;
+font-size:14px;
+background:white;
+}
+
+.select-rol:disabled{
+background:#eeeeee;
+color:#666;
+}
+
+/* Etiqueta de estado */
+.estado{
+display:inline-block;
+padding:5px 12px;
+border-radius:20px;
+font-size:13px;
+font-weight:bold;
+color:white;
+}
+
+.estado--activo{
+background:#2e962e;
+}
+
+.estado--inactivo{
+background:#6b7280;
+}
+
+/* Botón de la columna Acción (mismos colores que los botones del consolidado) */
+.btn-estado{
+padding:8px 16px;
+border:none;
+border-radius:7px;
+font-weight:bold;
+color:white;
+cursor:pointer;
+white-space:nowrap;
+}
+
+.btn-estado--desactivar{
+background:#c91c1c;
+}
+
+.btn-estado--activar{
+background:#2e962e;
+}
+
+.btn-estado:hover{
+opacity:0.9;
+}
+
+.btn-estado:disabled{
+background:#9ca3af;
+cursor:not-allowed;
+opacity:1;
+}
+
+.fila-propia td:first-child::after{
+content:" (vos)";
+color:#666;
+font-size:13px;
+}
+
+.fila-inactiva td{
+color:#777;
+}
+
+@media (max-width:600px){
+.control-usuarios{
+min-width:0;
+width:100%;
+}
+.campo-fecha{
+width:100%;
+}
+}

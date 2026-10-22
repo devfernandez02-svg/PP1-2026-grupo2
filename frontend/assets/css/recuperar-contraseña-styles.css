@@ -30,7 +30,7 @@ body::before{
   position: fixed;
   inset: 0;
   z-index: -1;
-  background-image: url("/frontend/assets/img/fondo.jpeg");
+  background-image: url("../img/fondo.jpeg");
   background-repeat: repeat;
   background-size: 500px auto;
   filter: brightness(0.3);
@@ -148,6 +148,20 @@ button:hover {
     border-radius: 6px;
     border-left: 10px solid red;
 
+}
+
+/* Confirmación de envío: mismo formato que el error, con borde verde */
+#mensajeExito.visible {
+    font-family: sans-serif;
+    color: #0b6b0b;
+    font-size: 15px;
+    font-weight: bold;
+    margin-top: 20px;
+    padding: 20px;
+    background-color: white;
+    opacity: 0.9;
+    border-radius: 6px;
+    border-left: 10px solid #2e962e;
 }
 
 .volver svg {

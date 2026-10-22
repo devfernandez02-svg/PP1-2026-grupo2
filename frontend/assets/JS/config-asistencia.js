@@ -1,4 +1,9 @@
-
+/* ══════════════════════════════════════════════
+   CONFIGURAR ASISTENCIA (Pantalla 2)
+   Carga los días guardados del empleado, valida la
+   selección, la guarda (Api.Asistencia) y navega a la
+   Pantalla 3 con los días elegidos en la URL.
+   ══════════════════════════════════════════════ */
 
 // Ruta de la pantalla destino. Si tus HTML están en carpetas
 // distintas, cambiá SOLO esta línea (ej: '/frontend/pages/...').
@@ -22,7 +27,12 @@ if (!mensajeError) {
   document.querySelector('.days-grid').after(mensajeError);
 }
 
-
+// Personaliza el saludo con el nombre del usuario logueado.
+const usuarioActual = Sesion.usuario();
+if (usuarioActual) {
+  const primerNombre = usuarioActual.nombre.split(' ')[0];
+  document.querySelector('.welcome').textContent = `BIENVENIDO, ${primerNombre.toUpperCase()}!`;
+}
 
 // El id de cada checkbox (lunes, martes, miercoles...) coincide con el
 // campo "dia" de platos.json, así que se usa directamente como valor.
@@ -50,26 +60,47 @@ function construirUrlPedido(dias) {
   return url.toString();
 }
 
+// Marca los días que el empleado guardó la última vez (GET /api/asistencia).
+// defaultChecked también se actualiza: así "Cancelar" vuelve a este estado.
+async function cargarAsistenciaGuardada() {
+  try {
+    const dias = await Api.Asistencia.obtener();
+    if (!dias) return; // nunca configuró: queda el valor por defecto del HTML
+
+    checkboxesDias.forEach(checkbox => {
+      checkbox.checked = dias.includes(checkbox.id);
+      checkbox.defaultChecked = checkbox.checked;
+    });
+  } catch (error) {
+    console.error('No se pudo cargar la asistencia guardada:', error);
+  }
+}
+
 /* ── Eventos ── */
 
-btnConfirmar.addEventListener('click', (evento) => {
+btnConfirmar.addEventListener('click', async (evento) => {
   evento.preventDefault(); // el <a href="#"> no debe navegar por sí solo
 
   const dias = obtenerDiasSeleccionados();
 
-  // Validación: sin días, la Pantalla 3 mostraría TODOS los días del JSON.
+  // Validación: sin días de asistencia no se generan pedidos (CU Configurar asistencia).
   if (dias.length === 0) {
-    mostrarError('Seleccioná al menos un día para continuar.');
+    mostrarError('Seleccioná al menos un día para continuar. Sin días de asistencia no se generarán pedidos.');
     return;
   }
 
-  const destino = construirUrlPedido(dias);
-  console.log('Navegando a:', destino); // ayuda a depurar: ver en la consola
-  window.location.href = destino;
+  btnConfirmar.classList.add('esta-cargando');
+  try {
+    await Api.Asistencia.guardar(dias); // PUT /api/asistencia
+    window.location.href = construirUrlPedido(dias);
+  } catch (error) {
+    mostrarError(error.message);
+    btnConfirmar.classList.remove('esta-cargando');
+  }
 });
 
-// Cancelar: vuelve cada casilla a su estado inicial del HTML
-// (Lunes viene tildado por defecto) sin recargar la página.
+// Cancelar: vuelve cada casilla al último estado guardado
+// (o al del HTML si nunca guardó) sin recargar la página.
 btnCancelar.addEventListener('click', (evento) => {
   evento.preventDefault();
   checkboxesDias.forEach(checkbox => {
@@ -82,3 +113,5 @@ btnCancelar.addEventListener('click', (evento) => {
 checkboxesDias.forEach(checkbox => {
   checkbox.addEventListener('change', ocultarError);
 });
+
+if (Sesion.autorizado) cargarAsistenciaGuardada();

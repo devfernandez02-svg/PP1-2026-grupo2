@@ -4,10 +4,23 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Aromas Light | Crear cuenta</title>
-<link rel="stylesheet" href="/frontend/assets/css/registro-styles.css">
+<link rel="stylesheet" href="assets/css/registro-styles.css">
+<link rel="stylesheet" href="assets/css/comun.css">
   <link rel="icon" type="image/x-icon" href="assets/img/logo.jpeg">
 </head>
 <body>
+
+<!-- ═══ NAVEGACIÓN: volver / cerrar sesión (lógica en sesion.js) ═══ -->
+<nav class="nav-sesion" aria-label="Navegación">
+  <button type="button" class="nav-sesion__btn" data-accion="volver" data-destino="Pantalla_1-login.html">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+    <span class="nav-sesion__texto">Volver</span>
+  </button>
+  <button type="button" class="nav-sesion__btn nav-sesion__btn--salir" data-accion="cerrar-sesion">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+    <span class="nav-sesion__texto">Cerrar sesión</span>
+  </button>
+</nav>
 
 <header class="header">
   <div class="logo">
@@ -17,18 +30,19 @@
 
 <main>
   <div class="form-container">
-    <form class="register-form" action="#" method="post">
+    <!-- registro.js valida cada campo y envía los datos (POST /api/auth/registro) -->
+    <form class="register-form" action="#" method="post" novalidate>
       <div class="form-grid">
 
         <div class="form-group">
           <label for="nombre">Nombre Completo</label>
-          <input type="text" id="nombre" name="nombre" placeholder="Ej.: Carlos Perez" autocomplete="name">
+          <input type="text" id="nombre" name="nombre" placeholder="Ej.: Carlos Perez" autocomplete="name" maxlength="60">
         </div>
 
         <div class="form-group">
           <label for="fecha">Fecha de nacimiento</label>
           <div class="input-icon">
-            <input type="text" id="fecha" name="fecha" placeholder="dd/mm/aaaa" autocomplete="bday">
+            <input type="text" id="fecha" name="fecha" placeholder="dd/mm/aaaa" autocomplete="bday" inputmode="numeric" maxlength="10">
             <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
               <rect x="3" y="5" width="18" height="16" rx="2"></rect>
               <line x1="3" y1="9.5" x2="21" y2="9.5"></line>
@@ -45,19 +59,20 @@
 
         <div class="form-group">
           <label for="telefono">N° Telefónico</label>
-          <input type="tel" id="telefono" name="telefono" placeholder="3412345678" autocomplete="tel">
+          <input type="tel" id="telefono" name="telefono" placeholder="3412345678" autocomplete="tel" maxlength="15">
         </div>
 
         <div class="form-group">
           <label for="usuario">Nombre de usuario</label>
-          <input type="text" id="usuario" name="usuario" placeholder="ej.: carlosperez" autocomplete="username">
+          <input type="text" id="usuario" name="usuario" placeholder="ej.: carlosperez" autocomplete="username" maxlength="20">
         </div>
 
         <div class="form-group">
           <label for="contrasena">Contraseña</label>
           <div class="input-icon">
             <input type="password" id="contrasena" name="contrasena" placeholder="••••••••" autocomplete="new-password">
-            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <!-- El ojo muestra / oculta la contraseña -->
+            <svg class="icon icon--accion" id="ver-contrasena" role="button" tabindex="0" aria-label="Mostrar contraseña" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
               <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
               <circle cx="12" cy="12" r="3"></circle>
             </svg>
@@ -77,7 +92,7 @@
           Crear cuenta
         </button>
 
-        <p class="login-text">¿Ya tenés cuenta? <a href="#" class="login-link">Iniciar sesión</a></p>
+        <p class="login-text">¿Ya tenés cuenta? <a href="Pantalla_1-login.html" class="login-link">Iniciar sesión</a></p>
       </div>
     </form>
   </div>
@@ -94,6 +109,8 @@
   <p class="footer-copy">© 2026 Aromas Light. Todos los derechos reservados.</p>
 </footer>
 
-
+<script src="assets/JS/api.js"></script>
+<script src="assets/JS/sesion.js"></script>
+<script src="assets/JS/registro.js"></script>
 </body>
 </html>
