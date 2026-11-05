@@ -15,9 +15,11 @@
   // Servido por Spring (puerto 8080) la API está en el mismo origen: ruta relativa.
   // Abierto desde otro lado (ej. Live Server) se apunta al backend local.
   const MISMO_ORIGEN = window.location.port === '8080';
+  const ORIGEN_BACKEND = MISMO_ORIGEN ? '' : 'http://localhost:8080';
+  const IMAGEN_POR_DEFECTO = 'assets/img/foto_comida.png';
 
   const CONFIG = {
-    BASE_URL: MISMO_ORIGEN ? '/api' : 'http://localhost:8080/api',
+    BASE_URL: ORIGEN_BACKEND + '/api',
     TIEMPO_ESPERA_MS: 10000                   // corta la petición si el server no responde
   };
 
@@ -147,8 +149,30 @@
 
     esEmailValido(email) {
       return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(email).trim());
+    },
+
+    IMAGEN_POR_DEFECTO,
+
+    // Las fotos que sube el admin las sirve Spring en /uploads/... Abierto desde
+    // Live Server (otro puerto), una ruta relativa se buscaría en ese otro servidor
+    // y no cargaría: hay que pedirla al backend. Usar SOLO para mostrar (src),
+    // al guardar se manda la ruta tal cual vino.
+    urlImagen(ruta) {
+      if (!ruta) return IMAGEN_POR_DEFECTO;
+      return ruta.startsWith('uploads/') ? `${ORIGEN_BACKEND}/${ruta}` : ruta;
     }
   };
+
+  // Si la foto de un plato no existe (ej. el archivo nunca se copió a assets/img),
+  // se muestra la imagen genérica en vez del ícono de imagen rota.
+  // "error" no burbujea: se escucha en fase de captura.
+  document.addEventListener('error', (evento) => {
+    const img = evento.target;
+    if (!(img instanceof HTMLImageElement) || img.dataset.respaldo) return;
+    if (!img.matches('.card-img, .Dia img, #plato-preview')) return;
+    img.dataset.respaldo = '1';
+    img.src = IMAGEN_POR_DEFECTO;
+  }, true);
 
   /* ══════════════════════════════════════════════
      SESIÓN (token + usuario logueado)

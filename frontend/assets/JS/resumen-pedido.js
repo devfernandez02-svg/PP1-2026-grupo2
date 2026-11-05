@@ -27,7 +27,7 @@ let pedidoActual = null;
 function crearDia(item) {
   const nombre = NOMBRES_DIA[item.dia];
   const imagen = item.imagen
-    ? `<img src="${esc(item.imagen)}" alt="${esc(item.alt || item.titulo)}">`
+    ? `<img src="${esc(Utils.urlImagen(item.imagen))}" alt="${esc(item.alt || item.titulo)}">`
     : '';
   const descripcion = esc(item.descripcion);
 

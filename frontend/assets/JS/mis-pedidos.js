@@ -48,7 +48,7 @@ function crearAcciones(pedido) {
 
 // El ítem ya trae imagen del plato: sirve también para pedidos de semanas pasadas.
 function crearDia(item) {
-  const imagen = item.imagen ? `<img src="${esc(item.imagen)}" alt="${esc(item.alt || item.titulo)}">` : '';
+  const imagen = item.imagen ? `<img src="${esc(Utils.urlImagen(item.imagen))}" alt="${esc(item.alt || item.titulo)}">` : '';
   const comentario = item.comentario ? `Comentario: ${esc(item.comentario)}` : 'Sin comentarios';
   return `
     <article class="Dia">

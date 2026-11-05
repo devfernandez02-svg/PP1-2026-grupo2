@@ -124,7 +124,7 @@ function crearTarjeta(plato) {
     <h3 class="card-title">${esc(plato.titulo)}</h3>
     <div class="card-img-wrap">
       ${crearBadgeStock(plato)}
-      <img src="${esc(plato.imagen)}" alt="${esc(plato.alt || plato.titulo)}" class="card-img" />
+      <img src="${esc(Utils.urlImagen(plato.imagen))}" alt="${esc(plato.alt || plato.titulo)}" class="card-img" />
     </div>
     <p class="card-desc">${esc(plato.descripcion)}</p>
     <button class="card-btn" type="button" aria-label="Seleccionar ${esc(plato.titulo)}" ${agotado ? 'disabled' : ''}>

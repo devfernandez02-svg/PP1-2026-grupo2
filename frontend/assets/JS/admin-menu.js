@@ -70,7 +70,7 @@ function crearTarjeta(plato) {
       <h3 class="card-title">${esc(plato.titulo)}</h3>
       <div class="card-img-wrap">
         <span class="card-badge">${esc(textoStock(plato))}</span>
-        <img src="${esc(plato.imagen || IMAGEN_POR_DEFECTO)}" alt="${esc(plato.alt || plato.titulo)}" class="card-img" />
+        <img src="${esc(Utils.urlImagen(plato.imagen))}" alt="${esc(plato.alt || plato.titulo)}" class="card-img" />
       </div>
       <p class="card-desc">${esc(plato.descripcion)}</p>
       <div class="card-acciones">
@@ -248,7 +248,8 @@ function abrirModalPlato(dia, plato = null) {
   inputDescripcion.value = plato ? plato.descripcion : '';
   inputStock.value = plato && typeof plato.stock === 'number' ? plato.stock : 20;
   inputImagen.value = '';
-  previewImagen.src = imagenElegida || IMAGEN_POR_DEFECTO;
+  delete previewImagen.dataset.respaldo;
+  previewImagen.src = Utils.urlImagen(imagenElegida);
   mostrarErrorPlato('');
 
   modalPlato.showModal();
