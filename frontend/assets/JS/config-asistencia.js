@@ -35,7 +35,7 @@ if (usuarioActual) {
 }
 
 // El id de cada checkbox (lunes, martes, miercoles...) coincide con el
-// campo "dia" de platos.json, así que se usa directamente como valor.
+// campo "dia" que devuelve /api/menu, así que se usa directamente como valor.
 // Se recorre en orden del DOM, por lo que los días quedan Lunes → Sábado.
 function obtenerDiasSeleccionados() {
   return Array.from(checkboxesDias)

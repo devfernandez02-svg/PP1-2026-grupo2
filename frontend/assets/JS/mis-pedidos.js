@@ -46,8 +46,9 @@ function crearAcciones(pedido) {
     </div>`;
 }
 
-function crearDia(item, plato) {
-  const imagen = plato ? `<img src="${esc(plato.imagen)}" alt="${esc(plato.alt || plato.titulo)}">` : '';
+// El ítem ya trae imagen del plato: sirve también para pedidos de semanas pasadas.
+function crearDia(item) {
+  const imagen = item.imagen ? `<img src="${esc(item.imagen)}" alt="${esc(item.alt || item.titulo)}">` : '';
   const comentario = item.comentario ? `Comentario: ${esc(item.comentario)}` : 'Sin comentarios';
   return `
     <article class="Dia">
@@ -60,7 +61,7 @@ function crearDia(item, plato) {
     </article>`;
 }
 
-function crearPedido(pedido, platos) {
+function crearPedido(pedido) {
   return `
     <article class="pedido-semana" data-id="${pedido.id}">
       <div class="pedido-semana__cabecera">
@@ -71,15 +72,14 @@ function crearPedido(pedido, platos) {
         ${crearAcciones(pedido)}
       </div>
       <div class="contenedor">
-        ${pedido.items.map(item => crearDia(item, platos.find(p => p.id === item.platoId))).join('')}
+        ${pedido.items.map(crearDia).join('')}
       </div>
     </article>`;
 }
 
 async function cargarPedidos() {
   try {
-    const [misPedidos, platos] = await Promise.all([Api.Pedidos.listarMios(), Api.Menu.listarTodos()]);
-    pedidos = misPedidos;
+    pedidos = await Api.Pedidos.listarMios();
 
     if (pedidos.length === 0) {
       listaPedidos.innerHTML = `
@@ -89,7 +89,7 @@ async function cargarPedidos() {
         </p>`;
       return;
     }
-    listaPedidos.innerHTML = pedidos.map(p => crearPedido(p, platos)).join('');
+    listaPedidos.innerHTML = pedidos.map(crearPedido).join('');
   } catch (error) {
     listaPedidos.innerHTML = `<p class="mensaje">${esc(error.message)}</p>`;
   }

@@ -36,3 +36,10 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Datos de prueba del modo demo: ahora los datos salen de MySQL (sgp_aromasligth.sql)
+frontend/data/
+frontend/**/*.json
+
+# Imágenes que suben los usuarios en ejecución (no son código)
+backend/uploads/

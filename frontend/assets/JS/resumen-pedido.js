@@ -23,13 +23,13 @@ const btnCancelar = document.querySelector('#btn-cancelar');
 // Pedido cargado desde la API (se usa para "Modificar")
 let pedidoActual = null;
 
-// Arma la tarjeta de un día.
-function crearDia(item, plato) {
+// Arma la tarjeta de un día. El ítem ya trae imagen y descripción del plato (lo arma el backend).
+function crearDia(item) {
   const nombre = NOMBRES_DIA[item.dia];
-  const imagen = plato
-    ? `<img src="${esc(plato.imagen)}" alt="${esc(plato.alt || plato.titulo)}">`
+  const imagen = item.imagen
+    ? `<img src="${esc(item.imagen)}" alt="${esc(item.alt || item.titulo)}">`
     : '';
-  const descripcion = plato ? esc(plato.descripcion) : '';
+  const descripcion = esc(item.descripcion);
 
   return `
       <article class="Dia" data-dia="${item.dia}">
@@ -70,10 +70,7 @@ async function cargarResumen() {
   }
 
   try {
-    const [pedido, platos] = await Promise.all([
-      Api.Pedidos.obtener(ID_PEDIDO),
-      Api.Menu.listarTodos()
-    ]);
+    const pedido = await Api.Pedidos.obtener(ID_PEDIDO);
     pedidoActual = pedido;
 
     if (pedido.items.length === 0) {
@@ -81,9 +78,7 @@ async function cargarResumen() {
       return;
     }
 
-    contenedor.innerHTML = pedido.items
-      .map(item => crearDia(item, platos.find(p => p.id === item.platoId)))
-      .join('');
+    contenedor.innerHTML = pedido.items.map(crearDia).join('');
 
     // Un pedido ya confirmado se puede seguir editando (HU-04)
     if (pedido.estado === 'CONFIRMADO') {
