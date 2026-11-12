@@ -1,9 +1,9 @@
 SET NAMES utf8mb4;
 
-DROP DATABASE IF EXISTS sgp_aromaslight;
-CREATE DATABASE sgp_aromaslight CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+DROP DATABASE IF EXISTS pp1_pedidos;
+CREATE DATABASE pp1_pedidos CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
 
-USE sgp_aromaslight;
+USE pp1_pedidos;
 
 -- ---------------------------------------------------------------------
 -- TABLAS (en orden: primero las que no dependen de nadie)
