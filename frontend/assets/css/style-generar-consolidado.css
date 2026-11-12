@@ -34,56 +34,6 @@ justify-content:center;
 align-items:center;
 }
 
-.header-icons{
-position:absolute;
-left:136px; /* a la derecha del botón "Volver" (comun.css) */
-top:50%;
-transform:translateY(-50%);
-z-index:2;
-}
-
-/* En pantallas angostas pasa debajo del botón "Volver" */
-@media (max-width:900px){
-.header-icons{
-left:16px;
-top:auto;
-bottom:6px;
-transform:none;
-}
-}
-
-.icon-btn {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 42px;
-  height: 42px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.25);
-  transition: background .2s ease, transform .15s ease;
-  text-decoration: none;
-}
-
-.icon-btn:hover {
-  background: rgba(255, 255, 255, 0.5);
-  transform: scale(1.1);
-}
-
-.icon-btn:active {
-  transform: scale(0.95);
-}
-
-.icon-btn svg {
-  width: 22px;
-  height: 22px;
-  fill: none;
-  stroke: #111;
-  stroke-width: 2;
-  stroke-linecap: round;
-  stroke-linejoin: round;
-}
-
-
 .navbar h1{
 font-size:50px;
 letter-spacing:4px;
@@ -227,9 +177,6 @@ overflow-x:auto;
 .navbar h1{
 font-size:28px;
 letter-spacing:2px;
-}
-.header-icons{
-left:10px;
 }
 .contenedor{
 padding:22px 16px;

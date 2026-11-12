@@ -39,18 +39,57 @@
   <!-- ═══════════════════════ MENÚ (ADMIN) ═══════════════════════ -->
   <main id="menu" class="menu-main">
 
+    <!-- ─── CALENDARIO DE LA SEMANA QUE SE PUBLICA ─── -->
+    <section class="semana" aria-labelledby="semana-titulo">
+      <div class="semana__cabecera">
+        <button type="button" class="semana__nav" id="semana-anterior" aria-label="Semana anterior">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="15 18 9 12 15 6"/></svg>
+        </button>
+
+        <div class="semana__info">
+          <p class="semana__eyebrow">Menú semanal · <span id="semana-rango"></span></p>
+          <h2 class="semana__titulo" id="semana-titulo">Cargando semana…</h2>
+          <p class="semana__visibilidad" id="semana-visibilidad"></p>
+        </div>
+
+        <button type="button" class="semana__nav" id="semana-siguiente" aria-label="Semana siguiente">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="9 18 15 12 9 6"/></svg>
+        </button>
+      </div>
+
+      <div class="semana__estado">
+        <span class="estado-pill" id="semana-estado" role="status">
+          <span class="estado-pill__punto" aria-hidden="true"></span>
+          <span class="estado-pill__texto">Cargando…</span>
+        </span>
+        <span class="borrador-info" id="borrador-info" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/></svg>
+          <span class="borrador-info__texto"></span>
+        </span>
+        <button type="button" class="semana__link" id="semana-hoy" hidden>Volver a la semana de pedido</button>
+      </div>
+
+      <!-- Un casillero por día (lunes a sábado): lo arma admin-menu.js -->
+      <ol class="semana__dias" id="semana-dias" aria-label="Días de la semana"></ol>
+
+      <ul class="semana__leyenda" aria-label="Referencias">
+        <li><span class="leyenda-punto leyenda-punto--publicado"></span>Publicado</li>
+        <li><span class="leyenda-punto leyenda-punto--pendiente"></span>Sin publicar</li>
+        <li><span class="leyenda-punto leyenda-punto--libre"></span>Sin menú · tocá para agregar</li>
+        <li><span class="leyenda-punto leyenda-punto--feriado"></span>Feriado</li>
+      </ul>
+    </section>
+
     <!--
-      Las secciones de cada día las arma admin-menu.js a partir del menú
-      guardado (GET /api/menu). Cada sección conserva la misma estructura
-      del diseño original:
-        section.day-section > .day-header (details.day-select + "Borrar día")
+      Las secciones de cada día las arma admin-menu.js:
+        section.day-section > .day-header (fecha del día + "Borrar día")
                             > .day-body (.cards-grid de .dish-card + botón "+")
     -->
     <div id="dias-admin"></div>
 
     <!-- ─── ACCIONES DE ADMINISTRADOR ─── -->
     <div class="actions-bar">
-      <button type="button" class="btn-confirm" id="btn-anadir-dia">Añadir día</button>
+      <button type="button" class="btn-secundario" id="btn-descartar" hidden>Descartar borrador</button>
       <button type="button" class="btn-confirm" id="btn-publicar">Publicar menús</button>
     </div>
 

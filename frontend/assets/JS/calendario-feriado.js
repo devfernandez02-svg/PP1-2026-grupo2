@@ -47,8 +47,22 @@ function crearBotonDia(fecha, columna) {
   }
   if (iso === fechaSeleccionada) boton.classList.add('seleccionado');
 
+  // El domingo no es día hábil: no se puede elegir. (Si uno viejo quedó cargado
+  // como feriado, se deja elegir solo para poder quitarlo.)
+  if (esDomingo(iso) && !feriados.has(iso)) {
+    boton.classList.add('no-habil');
+    boton.disabled = true;
+    boton.title = 'Domingo: no es día hábil';
+    boton.setAttribute('aria-label', `${Utils.formatearFecha(iso)}, domingo, no es día hábil`);
+    return boton;
+  }
+
   boton.setAttribute('aria-label', `${Utils.formatearFecha(iso)}${feriados.has(iso) ? ', feriado: ' + feriados.get(iso) : ''}`);
   return boton;
+}
+
+function esDomingo(iso) {
+  return Utils.desdeISO(iso).getDay() === 0;
 }
 
 function renderMes() {
@@ -91,6 +105,10 @@ function actualizarCampoMotivo() {
 }
 
 function seleccionarDia(iso) {
+  if (esDomingo(iso) && !feriados.has(iso)) {
+    UI.aviso('Los domingos no son días hábiles: no se pueden marcar como feriado.', 'error');
+    return;
+  }
   fechaSeleccionada = iso;
   inputFecha.value = Utils.formatearFecha(iso);
 
@@ -103,6 +121,32 @@ function seleccionarDia(iso) {
 
   tablaCalendario.querySelectorAll('.dia.seleccionado').forEach(celda => celda.classList.remove('seleccionado'));
   tablaCalendario.querySelector(`.dia[data-fecha="${iso}"]`)?.classList.add('seleccionado');
+}
+
+function hayAlgoParaAnular(impacto) {
+  return impacto.hayMenu || impacto.pedidosConfirmados > 0 || impacto.pedidosBorrador > 0;
+}
+
+function plural(cantidad, singular, pluralTexto) {
+  return `${cantidad} ${cantidad === 1 ? singular : pluralTexto}`;
+}
+
+function mensajeAnulacion(impacto) {
+  const partes = [];
+  if (impacto.hayMenu) {
+    partes.push(`el menú ${impacto.menuPublicado ? 'publicado' : 'sin publicar'} (${plural(impacto.platos, 'plato', 'platos')})`);
+  }
+  if (impacto.pedidosConfirmados > 0) {
+    partes.push(plural(impacto.pedidosConfirmados, 'pedido confirmado', 'pedidos confirmados'));
+  }
+  if (impacto.pedidosBorrador > 0) {
+    partes.push(plural(impacto.pedidosBorrador, 'pedido en borrador', 'pedidos en borrador'));
+  }
+  const avisados = impacto.empleados > 0
+    ? ` Se le dejará un aviso a ${plural(impacto.empleados, 'empleado', 'empleados')}.`
+    : '';
+  return `El ${Utils.formatearFecha(impacto.fecha)} tiene ${partes.join(', ')}. `
+    + `Al marcarlo como feriado se anula todo eso y no se puede deshacer.${avisados} ¿Continuar?`;
 }
 
 async function guardarCambios(evento) {
@@ -122,12 +166,30 @@ async function guardarCambios(evento) {
     return;
   }
 
+  if (esFeriado && esDomingo(fechaSeleccionada)) {
+    UI.aviso('Los domingos no son días hábiles: no se pueden marcar como feriado.', 'error');
+    return;
+  }
+
+  const fecha = fechaSeleccionada;
   botonGuardar.disabled = true;
   try {
     if (esFeriado) {
-      await Api.Feriados.guardar(fechaSeleccionada, motivo);
-      feriados.set(fechaSeleccionada, motivo);
-      UI.aviso(`El ${Utils.formatearFecha(fechaSeleccionada)} quedó marcado como feriado.`, 'exito');
+      // Si ese día ya tiene menú o pedidos, se muestra qué se anula y se pide confirmación.
+      // (También al cambiar el motivo de un feriado viejo: antes el menú solo se despublicaba.)
+      const impacto = await Api.Feriados.impacto(fecha);
+      const anular = hayAlgoParaAnular(impacto);
+      if (anular) {
+        const acepta = await UI.confirmar(mensajeAnulacion(impacto),
+          { aceptar: 'Anular y marcar feriado', peligro: true });
+        if (!acepta) return;
+      }
+
+      await Api.Feriados.guardar(fecha, motivo, anular);
+      feriados.set(fecha, motivo);
+      UI.aviso(anular
+        ? `El ${Utils.formatearFecha(fecha)} quedó como feriado. Se anuló el menú y los pedidos de ese día.`
+        : `El ${Utils.formatearFecha(fecha)} quedó marcado como feriado.`, 'exito', anular ? 5000 : 3200);
     } else if (feriados.has(fechaSeleccionada)) {
       await Api.Feriados.eliminar(fechaSeleccionada);
       feriados.delete(fechaSeleccionada);

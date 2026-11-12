@@ -1,119 +1,137 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Generar Consolidado</title>
-    <link rel="stylesheet" href="assets/css/style-generar-consolidado.css">
-    <link rel="stylesheet" href="assets/css/comun.css">
-    <link rel="icon" type="image/x-icon" href="assets/img/logo.jpeg">
-
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Aromas Light – Consolidado diario</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700;900&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <!-- Hoja propia: style-generar-consolidado.css la siguen usando las pantallas 11 y 12 -->
+  <link rel="stylesheet" href="assets/css/consolidado.css">
+  <link rel="stylesheet" href="assets/css/comun.css">
+  <link rel="icon" type="image/x-icon" href="assets/img/logo.jpeg">
 </head>
 <body data-roles="ADMIN">
 
-<!-- ═══ NAVEGACIÓN: volver / cerrar sesión (lógica en sesion.js) ═══ -->
-<nav class="nav-sesion" aria-label="Navegación de sesión">
+  <!-- ═══ NAVEGACIÓN: volver / cerrar sesión (lógica en sesion.js) ═══ -->
+  <nav class="nav-sesion" aria-label="Navegación de sesión">
     <button type="button" class="nav-sesion__btn" data-accion="volver" data-destino="Pantalla_11-panel-admin.html">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
-        <span class="nav-sesion__texto">Volver</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5"/><path d="M12 19l-7-7 7-7"/></svg>
+      <span class="nav-sesion__texto">Volver</span>
     </button>
     <button type="button" class="nav-sesion__btn nav-sesion__btn--salir" data-accion="cerrar-sesion">
-        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-        <span class="nav-sesion__texto">Cerrar sesión</span>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+      <span class="nav-sesion__texto">Cerrar sesión</span>
     </button>
-</nav>
+  </nav>
 
-    <header class="navbar">
+  <!-- ═══════════════════════ HEADER ═══════════════════════ -->
+  <header class="cabecera">
+    <h1 class="cabecera__marca">AROMAS LIGHT</h1>
+  </header>
 
-<img src="assets/img/foto_comida.png" class="banner" alt="Comida saludable">
+  <!-- ═══════════════════════ CONTENIDO ═══════════════════════ -->
+  <main class="consolidado">
 
-<nav>
-<div class="header-icons">
-    <a href="Pantalla_11-panel-admin.html" class="icon-btn" title="Panel del administrador">
-        <svg viewBox="0 0 24 24">
-            <path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V9.5z"/>
-            <polyline points="9 21 9 12 15 12 15 21"/>
-        </svg>
-    </a>
-</div>
+    <section class="encabezado">
+      <p class="encabezado__eyebrow">Panel del administrador</p>
+      <h2 class="encabezado__titulo">Consolidado diario</h2>
+      <p class="encabezado__texto">Pedidos confirmados del día, listos para descargar.</p>
+    </section>
 
-<h1>AROMAS LIGHT</h1>
-</nav>
+    <!-- ─── Fecha y acciones ─── -->
+    <section class="panel controles" aria-label="Fecha y acciones">
+      <div class="controles__fecha">
+        <label for="fecha" class="controles__label">Fecha del consolidado</label>
+        <div class="controles__fila">
+          <!-- generar-consolidado.js usa ?fecha=AAAA-MM-DD si viene en la URL; si no, hoy -->
+          <input type="date" id="fecha" name="fecha" class="controles__input">
+          <button type="button" class="chip" data-saltar="-1" aria-label="Día anterior">‹</button>
+          <button type="button" class="chip" data-saltar="hoy">Hoy</button>
+          <button type="button" class="chip" data-saltar="1" aria-label="Día siguiente">›</button>
+        </div>
+      </div>
 
-</header>
+      <div class="controles__acciones">
+        <button type="button" class="btn btn--primario btn-generar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><polyline points="23 4 23 10 17 10"/><path d="M20.5 15a9 9 0 1 1-2.1-9.4L23 10"/></svg>
+          Generar
+        </button>
+        <button type="button" class="btn btn--secundario btn-descargar">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+          Descargar
+        </button>
+      </div>
 
-<main class="contenedor">
-<section class="encabezado-pantalla">
-<h1>PANEL DEL ADMINISTRADOR</h1>
-<p>Consolidado diario de pedidos confirmados</p>
-</section>
+      <p class="controles__vivo" id="estado-actualizacion">
+        <span class="punto-vivo" aria-hidden="true"></span>
+        <span>Se actualiza solo cada 30 s</span>
+      </p>
+    </section>
 
-<section class="controles-consolidado">
-<div class="campo-fecha">
-<label for="fecha">
-Fecha del consolidado:
-</label>
-<!-- generar-consolidado.js usa ?fecha=AAAA-MM-DD si viene en la URL; si no, este valor -->
-<input
-type="date"
-id="fecha"
-name="fecha"
-value="2026-06-25">
+    <!-- ─── Resumen ─── -->
+    <section class="resumen" aria-label="Resumen del día">
+      <article class="stat">
+        <p class="stat__label">Viandas del día</p>
+        <p class="stat__valor" id="stat-viandas">–</p>
+        <p class="stat__ayuda">Empleados con pedido confirmado para este día: es la cantidad de viandas a preparar.</p>
+      </article>
+      <article class="stat">
+        <p class="stat__label">Opciones pedidas</p>
+        <p class="stat__valor" id="stat-opciones">–</p>
+        <p class="stat__ayuda" id="ayuda-opciones">Platos distintos del menú que eligieron los empleados ese día.</p>
+      </article>
+      <article class="stat stat--fecha">
+        <p class="stat__label">Día</p>
+        <p class="stat__valor stat__valor--texto" id="stat-dia">–</p>
+        <p class="stat__ayuda">Fecha de entrega que se está analizando. Se cambia arriba, en "Fecha del consolidado".</p>
+      </article>
+    </section>
 
-</div>
-<div class="botones">
-<button type="button" class="btn-generar">
-Generar
-</button>
-<button type="button" class="btn-descargar">
-Descargar
-</button>
-<button type="button" class="btn-enviar">
-Enviar al proveedor
-</button>
+    <div class="grilla">
+      <!-- ─── Detalle ─── -->
+      <section class="panel tabla-consolidado" aria-labelledby="titulo-pedidos">
+        <div class="panel__cabecera">
+          <h3 id="titulo-pedidos">Pedidos confirmados</h3>
+          <span class="badge" id="badge-pedidos">0</span>
+        </div>
 
-</div>
-</section>
+        <div class="tabla-scroll">
+          <table class="tabla">
+            <thead>
+              <tr>
+                <th scope="col">Empleado</th>
+                <th scope="col">Opción de menú</th>
+                <th scope="col">Comentarios</th>
+              </tr>
+            </thead>
+            <tbody id="cuerpo-consolidado"></tbody>
+          </table>
+        </div>
+      </section>
 
-<section class="tabla-consolidado">
+      <!-- ─── Totales ─── -->
+      <aside class="panel totales" aria-labelledby="titulo-totales">
+        <div class="panel__cabecera">
+          <h3 id="titulo-totales">Totales por opción</h3>
+        </div>
+        <ul class="totales__lista" id="lista-totales"></ul>
+        <p class="totales__pie" id="total-empleados"></p>
+      </aside>
+    </div>
+  </main>
 
-<h2>
-Pedidos confirmados
-</h2>
-<table>
-<thead>
-<tr>
-<th>Empleado</th>
-<th>Opción de menú</th>
-<th>Comentarios</th>
-</tr>
-</thead>
+  <!-- ═══════════════════════ FOOTER ═══════════════════════ -->
+  <footer class="pie">
+    <p class="pie__contacto">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+      <a href="mailto:AromasLight@gmail.com">AromasLight@gmail.com</a>
+    </p>
+    <p class="pie__legal">© 2026 Aromas Light. Todos los derechos reservados.</p>
+  </footer>
 
-<tbody id="cuerpo-consolidado"></tbody>
-</table>
-</section>
-<aside class="totales">
-<h3>
-Totales por opción
-</h3>
-<ul id="lista-totales"></ul>
-<p id="total-empleados"></p>
-
-</aside>
-</main>
-<footer>
-<p>
-✉ Contactanos:AromasLight@gmail.com
-</p>
-<p>
-© 2026 Aromas Light. Todos los derechos reservados.
-</p>
-</footer>
-
-<script src="assets/JS/api.js"></script>
-<script src="assets/JS/sesion.js"></script>
-<script src="assets/JS/generar-consolidado.js"></script>
-
+  <script src="assets/JS/api.js"></script>
+  <script src="assets/JS/sesion.js"></script>
+  <script src="assets/JS/generar-consolidado.js"></script>
 </body>
 </html>

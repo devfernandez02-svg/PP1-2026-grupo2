@@ -20,7 +20,7 @@ form.addEventListener(`submit`, async function (evento) {
     cajaErrorEmail.classList.add(`visible`);
     esValido = false;
   } else if (!Utils.esEmailValido(email)) {
-    cajaErrorEmail.textContent = `Esto no es un correo`;
+    cajaErrorEmail.textContent = Utils.MENSAJE_EMAIL;
     cajaErrorEmail.classList.add(`visible`);
     esValido = false;
   } else {

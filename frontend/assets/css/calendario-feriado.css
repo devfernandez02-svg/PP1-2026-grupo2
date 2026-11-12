@@ -211,6 +211,14 @@ body {
   outline-offset: -3px;
 }
 
+/* Domingo: no es día hábil, no se puede elegir */
+.dia.no-habil,
+.dia.no-habil:hover {
+  background: repeating-linear-gradient(135deg, #f4f4f4 0 6px, #ebebeb 6px 12px);
+  color: #b0b0b0;
+  cursor: not-allowed;
+}
+
 /* ===================== LEYENDA ===================== */
 
 .leyenda {
@@ -239,6 +247,10 @@ body {
 
 .habil-referencia {
   background-color: var(--blanco);
+}
+
+.no-habil-referencia {
+  background: repeating-linear-gradient(135deg, #f4f4f4 0 3px, #dcdcdc 3px 6px);
 }
 
 /* ===================== PANEL DE DETALLE ===================== */

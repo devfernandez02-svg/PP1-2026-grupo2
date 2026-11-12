@@ -9,7 +9,6 @@
        data-accion="volver"          -> pantalla anterior
                                         (data-destino = a dónde ir si no hay historial)
        data-accion="cerrar-sesion"   -> cierra sesión y vuelve al login
-       data-accion="inicio"          -> pantalla de inicio según el rol
    · Expone UI.aviso() y UI.confirmar() para todas las pantallas.
    ══════════════════════════════════════════════ */
 (function () {
@@ -154,9 +153,6 @@
       } else if (accion === 'cerrar-sesion') {
         evento.preventDefault();
         cerrar();
-      } else if (accion === 'inicio') {
-        evento.preventDefault();
-        window.location.href = rutaInicio();
       }
     });
   }

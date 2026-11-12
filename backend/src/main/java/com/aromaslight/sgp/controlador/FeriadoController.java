@@ -1,6 +1,7 @@
 package com.aromaslight.sgp.controlador;
 
 import com.aromaslight.sgp.dto.FeriadoDTOs.FeriadoDTO;
+import com.aromaslight.sgp.dto.FeriadoDTOs.ImpactoDTO;
 import com.aromaslight.sgp.dto.FeriadoDTOs.MotivoRequest;
 import com.aromaslight.sgp.seguridad.SoloAdmin;
 import com.aromaslight.sgp.servicio.FeriadoService;
@@ -29,12 +30,21 @@ public class FeriadoController {
         return feriados.listar();
     }
 
+    // Qué se anularía (menú y pedidos) si esa fecha pasa a ser feriado.
+    @SoloAdmin
+    @GetMapping("/{fecha}/impacto")
+    public ImpactoDTO impacto(@PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha) {
+        return feriados.impacto(fecha);
+    }
+
     // PUT idempotente: crea o actualiza el feriado de esa fecha.
+    // Si ese día ya tiene menú o pedidos responde 409, salvo que venga ?anular=true.
     @SoloAdmin
     @PutMapping("/{fecha}")
     public FeriadoDTO guardar(@PathVariable @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate fecha,
+                              @RequestParam(defaultValue = "false") boolean anular,
                               @Valid @RequestBody MotivoRequest req) {
-        return feriados.guardar(fecha, req.motivo());
+        return feriados.guardar(fecha, req.motivo(), anular);
     }
 
     @SoloAdmin

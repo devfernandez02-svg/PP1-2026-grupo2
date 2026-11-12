@@ -14,6 +14,7 @@ function mostrarDato(id, valor) {
 }
 
 // Cada dato se carga por separado: si uno falla, los demás se muestran igual.
+// Los textos de ayuda (.dato__ayuda) son fijos en el HTML.
 async function cargarResumen() {
   const hoy = Utils.fechaISO();
 
@@ -35,7 +36,6 @@ async function cargarResumen() {
         .filter(f => f.fecha >= hoy)
         .sort((a, b) => a.fecha.localeCompare(b.fecha))[0];
       mostrarDato('#dato-feriado', proximo ? Utils.formatearFecha(proximo.fecha) : 'Sin cargar');
-      if (proximo) mostrarDato('#dato-feriado-motivo', proximo.motivo);
     })
     .catch(() => mostrarDato('#dato-feriado', '–'));
 }

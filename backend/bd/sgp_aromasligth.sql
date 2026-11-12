@@ -279,7 +279,3 @@ SELECT COUNT(*) FROM notificacion;      -- 1
         END AS se_puede_pedir;
 
 
-
-
-
-

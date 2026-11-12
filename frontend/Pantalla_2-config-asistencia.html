@@ -25,18 +25,6 @@
 
 <header>
 
-  <div class="header-icons">
-  <!-- Botón Home: lleva al inicio según el rol del usuario (sesion.js) -->
-  <a href="Pantalla_2-config-asistencia.html" class="icon-btn" title="Inicio" data-accion="inicio">
-    <svg viewBox="0 0 24 24"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V9.5z"/><polyline points="9 21 9 12 15 12 15 21"/></svg>
-  </a>
-
-  <!-- Botón Usuario: perfil del usuario -->
-  <a href="Pantalla_6-perfil-cliente.html" class="icon-btn" title="Mi perfil">
-    <svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 20c0-4 3.6-7 8-7s8 3 8 7"/></svg>
-  </a>
-</div>
-
   <div class="header-title">AROMAS LIGHT</div>
 
   <!-- Flecha: acceso directo a "Mis pedidos" -->
@@ -49,6 +37,15 @@
   <h1 class="welcome">BIENVENIDO!</h1>
   <p class="subtitle">Seleccione los dias de la semana que asistira a la empresa</p>
 
+  <!-- Semana que se está configurando: la completa config-asistencia.js -->
+  <div class="semana-info" aria-live="polite">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+    <div>
+      <p class="semana-info__titulo" id="semana-titulo"></p>
+      <p class="semana-info__detalle" id="semana-detalle"></p>
+    </div>
+  </div>
+
   <!--
     IMPORTANTE: el id de cada checkbox (lunes, martes, miercoles...)
     es el valor que viaja a la Pantalla 3 y debe coincidir con el
@@ -56,30 +53,31 @@
   -->
   <div class="days-grid">
 
-    <!-- LUNES — inicia verde (pre-marcado). Si el usuario ya guardó
-         sus días, config-asistencia.js los carga y reemplaza este valor. -->
-    <input type="checkbox" id="lunes" class="day-input" checked />
-    <label for="lunes" class="day-label"><span>Lunes</span></label>
+    <!-- Todos los días arrancan en gris. Si el usuario venía eligiendo días
+         (F5, corte de conexión), config-asistencia.js recupera su selección. -->
+    <!-- LUNES -->
+    <input type="checkbox" id="lunes" class="day-input" autocomplete="off" />
+    <label for="lunes" class="day-label"><span class="day-nombre">Lunes</span><span class="day-fecha" data-fecha-de="lunes"></span></label>
 
     <!-- MARTES -->
-    <input type="checkbox" id="martes" class="day-input" />
-    <label for="martes" class="day-label"><span>Martes</span></label>
+    <input type="checkbox" id="martes" class="day-input" autocomplete="off" />
+    <label for="martes" class="day-label"><span class="day-nombre">Martes</span><span class="day-fecha" data-fecha-de="martes"></span></label>
 
     <!-- MIÉRCOLES -->
-    <input type="checkbox" id="miercoles" class="day-input" />
-    <label for="miercoles" class="day-label"><span>Miércoles</span></label>
+    <input type="checkbox" id="miercoles" class="day-input" autocomplete="off" />
+    <label for="miercoles" class="day-label"><span class="day-nombre">Miércoles</span><span class="day-fecha" data-fecha-de="miercoles"></span></label>
 
     <!-- JUEVES -->
-    <input type="checkbox" id="jueves" class="day-input" />
-    <label for="jueves" class="day-label"><span>Jueves</span></label>
+    <input type="checkbox" id="jueves" class="day-input" autocomplete="off" />
+    <label for="jueves" class="day-label"><span class="day-nombre">Jueves</span><span class="day-fecha" data-fecha-de="jueves"></span></label>
 
     <!-- VIERNES -->
-    <input type="checkbox" id="viernes" class="day-input" />
-    <label for="viernes" class="day-label"><span>Viernes</span></label>
+    <input type="checkbox" id="viernes" class="day-input" autocomplete="off" />
+    <label for="viernes" class="day-label"><span class="day-nombre">Viernes</span><span class="day-fecha" data-fecha-de="viernes"></span></label>
 
     <!-- SÁBADO -->
-    <input type="checkbox" id="sabado" class="day-input" />
-    <label for="sabado" class="day-label"><span>Sábado</span></label>
+    <input type="checkbox" id="sabado" class="day-input" autocomplete="off" />
+    <label for="sabado" class="day-label"><span class="day-nombre">Sábado</span><span class="day-fecha" data-fecha-de="sabado"></span></label>
 
   </div>
 
@@ -89,7 +87,7 @@
   <div class="bottom-row">
     <p class="info-text">Los dias seleccionados se utilizaran para filtrar los menus disponibles</p>
     <div class="btn-group">
-      <!-- Cancelar: el JS restablece los checkboxes al último estado guardado -->
+      <!-- Cancelar: el JS deselecciona todos los días (quedan en gris) -->
       <a href="#" id="btn-cancelar" class="btn btn-cancel">Cancelar</a>
       <!-- Confirmar: el JS guarda los días y navega a la Pantalla 3 -->
       <a href="#" id="btn-confirmar" class="btn btn-confirm">Confirmar</a>

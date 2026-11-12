@@ -57,7 +57,7 @@ public class AuthService {
         Usuario nuevo = new Usuario();
         UsuarioService.aplicarNombreCompleto(nuevo, req.nombre());
         nuevo.setCorreo(correo);
-        nuevo.setTelefono(req.telefono());
+        nuevo.setTelefono(TelefonoArgentino.normalizar(req.telefono(), true));
         nuevo.setContrasena(encoder.encode(req.password()));
         nuevo.setRol(Rol.EMPLEADO); // el rol lo decide el admin, nunca el que se registra
         nuevo.setActivo(true);

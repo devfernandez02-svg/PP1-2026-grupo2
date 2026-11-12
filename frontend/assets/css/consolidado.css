@@ -1,0 +1,681 @@
+/* ══════════════════════════════════════════════
+   CONSOLIDADO DIARIO (Pantalla 5 · Administrador)
+   ══════════════════════════════════════════════ */
+:root {
+  --azul: #071b55;
+  --azul-claro: #0d2a7a;
+  --tinta: #1C1C1C;
+  --gris: #5f6673;
+  --borde: #e5e7ee;
+  --fondo-suave: #f6f7fb;
+  --verde: #2e962e;
+  --verde-hover: #237a23;
+  --rojo: #C0182A;
+  --dorado: #D4A843;
+  --radio: 16px;
+  --sombra: 0 18px 40px -22px rgba(3, 12, 40, 0.55), 0 2px 6px rgba(3, 12, 40, 0.08);
+}
+
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+/* Footer siempre abajo: el body es una columna de alto mínimo = pantalla
+   y el main ocupa todo el espacio libre (aunque haya pocos pedidos). */
+html, body {
+  height: 100%;
+}
+
+body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  font-family: 'Inter', Arial, Helvetica, sans-serif;
+  background:
+    radial-gradient(900px 500px at 85% -10%, rgba(212, 168, 67, 0.12), transparent 60%),
+    var(--azul);
+  color: #ffffff;
+  overflow-x: hidden;
+}
+
+svg {
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* ══════════════════════════════════════════════
+   HEADER
+   ══════════════════════════════════════════════ */
+.cabecera {
+  flex-shrink: 0;
+  min-height: 150px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4.25rem 1rem 1.75rem;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0.35) 100%),
+    url('../img/foto_comida.png') center / cover no-repeat;
+  border-bottom: 3px solid var(--dorado);
+}
+
+.cabecera__marca {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(2rem, 6vw, 3.4rem);
+  font-weight: 900;
+  letter-spacing: 0.08em;
+  color: #000000;
+  text-align: center;
+  line-height: 1;
+}
+
+/* ══════════════════════════════════════════════
+   CONTENIDO
+   ══════════════════════════════════════════════ */
+.consolidado {
+  flex: 1 0 auto;
+  width: 100%;
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: 2.5rem 1.5rem 3.5rem;
+}
+
+.encabezado {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.encabezado__eyebrow {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--dorado);
+}
+
+.encabezado__titulo {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(1.9rem, 4.5vw, 2.8rem);
+  font-weight: 700;
+  margin: 0.4rem 0 0.5rem;
+}
+
+.encabezado__texto {
+  font-size: 1rem;
+  color: rgba(255, 255, 255, 0.72);
+}
+
+/* ── Tarjeta base ── */
+.panel {
+  background: #ffffff;
+  color: var(--tinta);
+  border-radius: var(--radio);
+  box-shadow: var(--sombra);
+}
+
+.panel__cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1.25rem 1.5rem;
+  border-bottom: 1px solid var(--borde);
+}
+
+.panel__cabecera h3 {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 1.3rem;
+  font-weight: 700;
+}
+
+.badge {
+  min-width: 32px;
+  padding: 0.2rem 0.65rem;
+  border-radius: 999px;
+  background: rgba(7, 27, 85, 0.08);
+  color: var(--azul);
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* ══════════════════════════════════════════════
+   CONTROLES (fecha + acciones)
+   ══════════════════════════════════════════════ */
+.controles {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 1rem 1.5rem;
+  padding: 1.35rem 1.5rem;
+  margin-bottom: 1.25rem;
+}
+
+.controles__label {
+  display: block;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--gris);
+  margin-bottom: 0.45rem;
+}
+
+.controles__fila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.controles__input {
+  font-family: inherit;
+  font-size: 0.95rem;
+  color: var(--tinta);
+  height: 42px;
+  padding: 0 0.85rem;
+  border: 1px solid #d4d8e2;
+  border-radius: 10px;
+  background: var(--fondo-suave);
+  min-width: 0;
+}
+
+.controles__input:focus {
+  outline: none;
+  border-color: var(--azul);
+  box-shadow: 0 0 0 3px rgba(7, 27, 85, 0.15);
+}
+
+.chip {
+  height: 42px;
+  min-width: 42px;
+  padding: 0 0.9rem;
+  border: 1px solid #d4d8e2;
+  border-radius: 10px;
+  background: #ffffff;
+  color: var(--azul);
+  font-family: inherit;
+  font-size: 0.9rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s;
+}
+
+.chip:hover,
+.chip:focus-visible {
+  background: rgba(7, 27, 85, 0.06);
+  border-color: var(--azul);
+  outline: none;
+}
+
+.controles__acciones {
+  display: flex;
+  gap: 0.75rem;
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  height: 44px;
+  padding: 0 1.4rem;
+  border-radius: 10px;
+  border: 1px solid transparent;
+  font-family: inherit;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.18s, box-shadow 0.18s, transform 0.12s, border-color 0.18s;
+}
+
+.btn svg {
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.btn:active {
+  transform: translateY(1px);
+}
+
+.btn:focus-visible {
+  outline: 3px solid rgba(212, 168, 67, 0.7);
+  outline-offset: 2px;
+}
+
+.btn--primario {
+  background: var(--verde);
+  color: #ffffff;
+}
+
+.btn--primario:hover {
+  background: var(--verde-hover);
+  box-shadow: 0 8px 18px -8px rgba(46, 150, 46, 0.7);
+}
+
+.btn--secundario {
+  background: #ffffff;
+  color: var(--azul);
+  border-color: rgba(7, 27, 85, 0.25);
+}
+
+.btn--secundario:hover {
+  background: rgba(7, 27, 85, 0.05);
+  border-color: var(--azul);
+}
+
+/* Mientras "Generar" carga, el ícono gira */
+.btn-generar.esta-cargando svg {
+  animation: girar 0.8s linear infinite;
+}
+
+@keyframes girar {
+  to { transform: rotate(360deg); }
+}
+
+.controles__vivo {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.8rem;
+  color: var(--gris);
+  padding-top: 0.85rem;
+  border-top: 1px dashed var(--borde);
+}
+
+.punto-vivo {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--verde);
+  animation: latido 2s ease-in-out infinite;
+}
+
+@keyframes latido {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(46, 150, 46, 0.55); }
+  50%      { box-shadow: 0 0 0 6px rgba(46, 150, 46, 0); }
+}
+
+/* ══════════════════════════════════════════════
+   RESUMEN
+   ══════════════════════════════════════════════ */
+.resumen {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+}
+
+.stat {
+  position: relative;
+  padding: 1.15rem 1.35rem;
+  border-radius: var(--radio);
+  background: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+}
+
+.stat::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  width: 4px;
+  background: var(--dorado);
+}
+
+.stat__label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.65);
+}
+
+.stat__valor {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 2.2rem;
+  font-weight: 900;
+  line-height: 1.15;
+  margin-top: 0.3rem;
+  font-variant-numeric: lining-nums tabular-nums; /* el "0" de Playfair parecía una "o" */
+}
+
+.stat__ayuda {
+  margin-top: 0.45rem;
+  font-size: 0.8rem;
+  line-height: 1.45;
+  color: rgba(255, 255, 255, 0.62);
+}
+
+.stat__valor--texto {
+  font-family: 'Inter', Arial, sans-serif;
+  font-size: 1.05rem;
+  font-weight: 600;
+  line-height: 1.35;
+  margin-top: 0.6rem;
+  text-transform: capitalize;
+}
+
+/* ══════════════════════════════════════════════
+   TABLA + TOTALES
+   ══════════════════════════════════════════════ */
+.grilla {
+  display: grid;
+  grid-template-columns: minmax(0, 1.75fr) minmax(0, 1fr);
+  gap: 1.25rem;
+  align-items: start;
+}
+
+.tabla-consolidado {
+  overflow: hidden;
+}
+
+.tabla-scroll {
+  overflow-x: auto;
+}
+
+.tabla {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.92rem;
+}
+
+.tabla th {
+  text-align: left;
+  padding: 0.8rem 1.5rem;
+  background: var(--fondo-suave);
+  color: var(--gris);
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.tabla td {
+  padding: 0.95rem 1.5rem;
+  border-top: 1px solid var(--borde);
+  vertical-align: top;
+}
+
+.tabla tbody tr:hover {
+  background: #fafbfe;
+}
+
+.celda-empleado {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-weight: 600;
+}
+
+.avatar {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--azul);
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+
+.etiqueta-menu {
+  display: inline-block;
+  padding: 0.25rem 0.65rem;
+  border-radius: 999px;
+  background: rgba(46, 150, 46, 0.1);
+  color: #1d6b1d;
+  font-weight: 600;
+  font-size: 0.85rem;
+}
+
+.sin-comentario {
+  color: #a3a9b5;
+}
+
+.tabla__vacia td {
+  padding: 2.5rem 1.5rem;
+  text-align: center;
+  color: var(--gris);
+}
+
+/* ── Totales con barra proporcional ── */
+.totales__lista {
+  list-style: none;
+  padding: 1.15rem 1.5rem 0.5rem;
+}
+
+.total {
+  margin-bottom: 1rem;
+}
+
+.total__fila {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 0.75rem;
+  font-size: 0.92rem;
+  margin-bottom: 0.4rem;
+}
+
+.total__nombre {
+  font-weight: 600;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.total__cantidad {
+  font-weight: 700;
+  color: var(--azul);
+  white-space: nowrap;
+}
+
+.total__barra {
+  height: 8px;
+  border-radius: 999px;
+  background: var(--fondo-suave);
+  overflow: hidden;
+}
+
+.total__relleno {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: linear-gradient(90deg, var(--azul) 0%, var(--azul-claro) 100%);
+  transition: width 0.4s ease;
+}
+
+.totales__vacio {
+  color: var(--gris);
+  font-size: 0.9rem;
+  padding-bottom: 0.75rem;
+}
+
+.totales__pie {
+  margin: 0 1.5rem;
+  padding: 1rem 0 1.25rem;
+  border-top: 1px solid var(--borde);
+  font-size: 0.9rem;
+  color: var(--gris);
+}
+
+.totales__pie strong {
+  color: var(--tinta);
+}
+
+/* ══════════════════════════════════════════════
+   FOOTER
+   ══════════════════════════════════════════════ */
+.pie {
+  flex-shrink: 0;
+  width: 100%;
+  background: #1C1C1C;
+  padding: 1.75rem 1.25rem;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.pie__contacto {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.9rem;
+  overflow-wrap: anywhere;
+}
+
+.pie__contacto svg {
+  width: 17px;
+  height: 17px;
+  color: var(--dorado);
+  flex-shrink: 0;
+}
+
+.pie__contacto a {
+  color: var(--dorado);
+  text-decoration: none;
+  font-weight: 500;
+}
+
+.pie__contacto a:hover {
+  color: #f0c85c;
+}
+
+.pie__legal {
+  font-size: 0.78rem;
+  color: rgba(255, 255, 255, 0.45);
+}
+
+/* ══════════════════════════════════════════════
+   RESPONSIVE
+   ══════════════════════════════════════════════ */
+@media (max-width: 900px) {
+  .grilla {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 700px) {
+  .controles {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .controles__acciones .btn {
+    flex: 1;
+  }
+}
+
+@media (max-width: 600px) {
+  .cabecera {
+    min-height: 130px;
+    padding-top: 4rem;
+  }
+
+  .consolidado {
+    padding: 1.75rem 1rem 2.5rem;
+  }
+
+  .controles,
+  .panel__cabecera {
+    padding-left: 1rem;
+    padding-right: 1rem;
+  }
+
+  .controles__input {
+    flex: 1 1 100%;
+  }
+
+  .chip {
+    flex: 1;
+  }
+
+  .resumen {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .stat--fecha {
+    grid-column: 1 / -1;
+  }
+
+  .stat__valor {
+    font-size: 1.8rem;
+  }
+
+  /* La tabla pasa a tarjetas: una por pedido, sin scroll horizontal */
+  .tabla thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+  }
+
+  .tabla,
+  .tabla tbody,
+  .tabla tr,
+  .tabla td {
+    display: block;
+    width: 100%;
+  }
+
+  .tabla tbody tr {
+    padding: 0.9rem 1rem;
+    border-top: 1px solid var(--borde);
+  }
+
+  .tabla td {
+    border: none;
+    padding: 0.2rem 0;
+  }
+
+  .tabla td[data-label]:not(:first-child)::before {
+    content: attr(data-label);
+    display: block;
+    font-size: 0.68rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--gris);
+    margin: 0.5rem 0 0.2rem;
+  }
+
+  .tabla__vacia td {
+    padding: 1.75rem 0;
+  }
+
+  .totales__lista {
+    padding: 1rem 1rem 0.25rem;
+  }
+
+  .totales__pie {
+    margin: 0 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .punto-vivo,
+  .btn-generar.esta-cargando svg {
+    animation: none;
+  }
+
+  .total__relleno {
+    transition: none;
+  }
+}

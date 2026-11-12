@@ -80,6 +80,107 @@
     sabado: 'Sábado'
   };
 
+  /* ══════════════════════════════════════════════
+     TELÉFONOS DE ARGENTINA (Santa Fe y provincias vecinas)
+     Código de área (sin 0) + número local = siempre 10 cifras.
+     Se guarda como celular en formato internacional: +549 + 10 cifras.
+     MISMA LISTA que TelefonoArgentino.java en el backend:
+     si se cambia una, cambiar la otra.
+     ══════════════════════════════════════════════ */
+  const AREAS_TELEFONO = {
+    // Santa Fe
+    '341': 'Rosario, Santa Fe', '342': 'Santa Fe, Santa Fe', '3382': 'Rufino, Santa Fe',
+    '3400': 'Villa Constitución, Santa Fe', '3401': 'El Trébol, Santa Fe', '3402': 'Arroyo Seco, Santa Fe',
+    '3404': 'San Carlos Centro, Santa Fe', '3405': 'San Javier, Santa Fe', '3406': 'San Jorge, Santa Fe',
+    '3408': 'San Cristóbal, Santa Fe', '3409': 'Moisés Ville, Santa Fe', '3460': 'Santa Teresa, Santa Fe',
+    '3462': 'Venado Tuerto, Santa Fe', '3464': 'Casilda, Santa Fe', '3465': 'Firmat, Santa Fe',
+    '3466': 'Barrancas, Santa Fe', '3467': 'San José de la Esquina, Santa Fe', '3469': 'Acebal, Santa Fe',
+    '3471': 'Cañada de Gómez, Santa Fe', '3476': 'San Lorenzo, Santa Fe', '3482': 'Reconquista, Santa Fe',
+    '3483': 'Vera, Santa Fe', '3491': 'Ceres, Santa Fe', '3492': 'Rafaela, Santa Fe',
+    '3493': 'Sunchales, Santa Fe', '3496': 'Esperanza, Santa Fe', '3497': 'Llambi Campbell, Santa Fe',
+    '3498': 'San Justo, Santa Fe',
+    // Entre Ríos
+    '343': 'Paraná, Entre Ríos', '345': 'Concordia, Entre Ríos', '3435': 'Nogoyá, Entre Ríos',
+    '3436': 'Victoria, Entre Ríos', '3437': 'La Paz, Entre Ríos', '3438': 'Bovril, Entre Ríos',
+    '3442': 'Concepción del Uruguay, Entre Ríos', '3444': 'Gualeguay, Entre Ríos',
+    '3445': 'Rosario del Tala, Entre Ríos', '3446': 'Gualeguaychú, Entre Ríos', '3447': 'Colón, Entre Ríos',
+    '3454': 'Federal, Entre Ríos', '3455': 'Villaguay, Entre Ríos', '3456': 'Chajarí, Entre Ríos',
+    '3458': 'San José de Feliciano, Entre Ríos',
+    // Córdoba
+    '351': 'Córdoba, Córdoba', '353': 'Villa María, Córdoba', '358': 'Río Cuarto, Córdoba',
+    '3385': 'Laboulaye, Córdoba', '3463': 'Canals, Córdoba', '3468': 'Corral de Bustos, Córdoba',
+    '3472': 'Marcos Juárez, Córdoba', '3521': 'Deán Funes, Córdoba', '3525': 'Jesús María, Córdoba',
+    '3532': 'Oliva, Córdoba', '3533': 'Las Varillas, Córdoba', '3537': 'Bell Ville, Córdoba',
+    '3541': 'Villa Carlos Paz, Córdoba', '3544': 'Villa Dolores, Córdoba',
+    '3546': 'Santa Rosa de Calamuchita, Córdoba', '3547': 'Alta Gracia, Córdoba', '3548': 'La Falda, Córdoba',
+    '3549': 'Cruz del Eje, Córdoba', '3562': 'Morteros, Córdoba', '3564': 'San Francisco, Córdoba',
+    '3571': 'Río Tercero, Córdoba', '3572': 'Río Segundo, Córdoba', '3573': 'Villa del Rosario, Córdoba',
+    '3576': 'Arroyito, Córdoba', '3584': 'La Carlota, Córdoba',
+    // Buenos Aires (AMBA y norte de la provincia, lindero con Santa Fe)
+    '11': 'CABA y Gran Buenos Aires', '236': 'Junín, Buenos Aires', '2473': 'Colón, Buenos Aires',
+    '2474': 'Salto, Buenos Aires', '2477': 'Pergamino, Buenos Aires', '2478': 'Arrecifes, Buenos Aires',
+    '3329': 'San Pedro, Buenos Aires', '336': 'San Nicolás, Buenos Aires',
+    '3388': 'General Villegas, Buenos Aires', '3487': 'Zárate, Buenos Aires', '3489': 'Campana, Buenos Aires',
+    // Chaco
+    '362': 'Resistencia, Chaco', '364': 'Presidencia Roque Sáenz Peña, Chaco', '3731': 'Charata, Chaco',
+    '3735': 'Villa Ángela, Chaco',
+    // Corrientes
+    '379': 'Corrientes, Corrientes', '3756': 'Santo Tomé, Corrientes', '3772': 'Paso de los Libres, Corrientes',
+    '3773': 'Mercedes, Corrientes', '3774': 'Curuzú Cuatiá, Corrientes', '3775': 'Monte Caseros, Corrientes',
+    '3777': 'Goya, Corrientes', '3786': 'Ituzaingó, Corrientes',
+    // Santiago del Estero
+    '385': 'Santiago del Estero, Santiago del Estero', '3844': 'Añatuya, Santiago del Estero',
+    '3854': 'Frías, Santiago del Estero', '3858': 'Termas de Río Hondo, Santiago del Estero'
+  };
+
+  const Telefono = {
+    PREFIJO: '+549',
+
+    // Acepta lo que la gente escribe (con o sin +54, 9, 0, 15, espacios o guiones).
+    // Devuelve { ok, numero: '+5493415551234', area, localidad } o { ok: false, mensaje }.
+    analizar(texto) {
+      let cifras = String(texto || '').replace(/\D/g, '');
+      if (!cifras) return { ok: false, vacio: true, mensaje: 'Ingresá tu número de teléfono.' };
+
+      if (cifras.startsWith('54') && cifras.length > 10) cifras = cifras.slice(2);
+      if (cifras.startsWith('9') && cifras.length > 10) cifras = cifras.slice(1);
+      if (cifras.startsWith('0')) cifras = cifras.slice(1);
+
+      const area = [4, 3, 2].map(largo => cifras.slice(0, largo)).find(codigo => AREAS_TELEFONO[codigo]);
+      if (!area) {
+        return {
+          ok: false,
+          mensaje: cifras.length < 2
+            ? 'Empezá por el código de área. Ej.: 341 (Rosario) o 342 (Santa Fe).'
+            : 'El código de área no corresponde a Santa Fe ni a una provincia vecina. Ej.: 341 (Rosario) o 342 (Santa Fe).'
+        };
+      }
+
+      let local = cifras.slice(area.length);
+      // Formato viejo de celular: 0341 15 5551234 -> el 15 se saca
+      if (local.startsWith('15') && area.length + local.length === 12) local = local.slice(2);
+
+      const localidad = AREAS_TELEFONO[area];
+      const esperado = 10 - area.length;
+      if (local.length !== esperado) {
+        return { ok: false, area, localidad, mensaje: `Después del código de área ${area} van ${esperado} números (sin el 15).` };
+      }
+      if (/^[01]/.test(local)) {
+        return { ok: false, area, localidad, mensaje: 'El número local no puede empezar con 0 ni con 1.' };
+      }
+      return { ok: true, numero: Telefono.PREFIJO + area + local, area, localidad };
+    },
+
+    // '+5493415551234' -> '+54 9 341 555-1234' (para mostrar)
+    formatear(numero) {
+      const analisis = Telefono.analizar(numero);
+      if (!analisis.ok) return numero || '';
+      const local = analisis.numero.slice(Telefono.PREFIJO.length + analisis.area.length);
+      const corte = local.length - 4;
+      return `+54 9 ${analisis.area} ${local.slice(0, corte)}-${local.slice(corte)}`;
+    }
+  };
+
   const Utils = {
     DIAS,
     NOMBRES_DIA,
@@ -147,9 +248,15 @@
       return semana;
     },
 
+    Telefono: Telefono,
+
+    // Tiene que tener @ y un dominio .com (también .com.ar, .com.uy, etc.).
+    // Misma regla que EMAIL_REGEX en el backend (AuthDTOs).
     esEmailValido(email) {
-      return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(email).trim());
+      return /^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.com(\.[A-Za-z]{2})?$/i.test(String(email).trim());
     },
+
+    MENSAJE_EMAIL: 'El email debe tener @ y terminar en .com (ej.: nombre@gmail.com o nombre@empresa.com.ar).',
 
     IMAGEN_POR_DEFECTO,
 
@@ -290,18 +397,25 @@
   };
 
   /* ── Menú semanal ── */
+  function parametroSemana(semana, separador) {
+    return semana ? `${separador}semana=${encodeURIComponent(semana)}` : '';
+  }
+
   const Menu = {
     // GET /api/menu?publicado=true -> plato[]  (lo que ve el empleado)
     listarPublicado: () => http('GET', '/menu?publicado=true'),
 
-    // GET /api/menu -> plato[]  (ADMIN: incluye borradores)
-    listarTodos: () => http('GET', '/menu'),
+    // "semana" (opcional, 'AAAA-MM-DD' de cualquier día de esa semana): sin ella
+    // el backend usa la semana de pedido (el próximo lunes).
 
-    // PUT /api/menu/publicar  plato[] -> plato[]  (ADMIN: reemplaza y publica el menú completo)
-    publicar: (platos) => http('PUT', '/menu/publicar', platos),
+    // GET /api/menu[?semana=] -> plato[]  (ADMIN: incluye borradores)
+    listarTodos: (semana) => http('GET', '/menu' + parametroSemana(semana, '?')),
 
-    // GET /api/menu/platos-con-pedidos -> ['12', ...]  (ADMIN: opciones con pedidos confirmados)
-    platosConPedidos: () => http('GET', '/menu/platos-con-pedidos')
+    // PUT /api/menu/publicar[?semana=]  plato[] -> plato[]  (ADMIN: reemplaza y publica el menú de esa semana)
+    publicar: (platos, semana) => http('PUT', '/menu/publicar' + parametroSemana(semana, '?'), platos),
+
+    // GET /api/menu/platos-con-pedidos[?semana=] -> ['12', ...]  (ADMIN: opciones con pedidos confirmados)
+    platosConPedidos: (semana) => http('GET', '/menu/platos-con-pedidos' + parametroSemana(semana, '?'))
   };
 
   /* ── Pedidos ── */
@@ -341,8 +455,15 @@
     // GET /api/feriados -> [{ fecha, motivo }]
     listar: () => http('GET', '/feriados'),
 
-    // PUT /api/feriados/{fecha}  { motivo } -> { fecha, motivo }   (ADMIN)
-    guardar: (fecha, motivo) => http('PUT', `/feriados/${fecha}`, { motivo }),
+    // GET /api/feriados/{fecha}/impacto
+    //   -> { fecha, hayMenu, menuPublicado, platos, pedidosConfirmados, pedidosBorrador, empleados }   (ADMIN)
+    impacto: (fecha) => http('GET', `/feriados/${fecha}/impacto`),
+
+    // PUT /api/feriados/{fecha}[?anular=true]  { motivo } -> { fecha, motivo }   (ADMIN)
+    // Si ese día tiene menú o pedidos el backend responde 409, salvo con anular=true
+    // (borra el menú y los pedidos de ese día y avisa a los empleados).
+    guardar: (fecha, motivo, anular = false) =>
+      http('PUT', `/feriados/${fecha}${anular ? '?anular=true' : ''}`, { motivo }),
 
     // DELETE /api/feriados/{fecha} -> 204   (ADMIN: vuelve a ser día hábil)
     eliminar: (fecha) => http('DELETE', `/feriados/${fecha}`)

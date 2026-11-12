@@ -34,6 +34,61 @@ if (usuarioActual) {
   document.querySelector('.welcome').textContent = `BIENVENIDO, ${primerNombre.toUpperCase()}!`;
 }
 
+/* ── Semana que se configura y fecha de cada día ──
+   Es la semana de PEDIDO (la próxima, lunes a sábado): la misma que guarda
+   el backend (Semana.lunesDePedido) y para la que se arma el pedido en la Pantalla 3. */
+const MESES_CORTOS = ['ene', 'feb', 'mar', 'abr', 'may', 'jun', 'jul', 'ago', 'sep', 'oct', 'nov', 'dic'];
+const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio',
+  'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'];
+const DIAS_SEMANA = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'];
+
+// "2026-11-16" -> "16/nov"
+function fechaCorta(iso) {
+  const fecha = Utils.desdeISO(iso);
+  return `${fecha.getDate()}/${MESES_CORTOS[fecha.getMonth()]}`;
+}
+
+function mostrarSemana() {
+  const semana = Utils.semanaDePedido();
+  const inicio = Utils.desdeISO(semana.lunes);
+  const fin = Utils.desdeISO(semana.sabado);
+  const hoy = new Date();
+
+  const rango = inicio.getMonth() === fin.getMonth()
+    ? `${inicio.getDate()} al ${fin.getDate()} de ${MESES[fin.getMonth()]}`
+    : `${inicio.getDate()} de ${MESES[inicio.getMonth()]} al ${fin.getDate()} de ${MESES[fin.getMonth()]}`;
+
+  document.querySelector('#semana-titulo').textContent = `Semana del ${rango} de ${fin.getFullYear()}`;
+  document.querySelector('#semana-detalle').textContent =
+    `Es la próxima semana, para la que se hacen los pedidos. Hoy es ${DIAS_SEMANA[hoy.getDay()]} ${fechaCorta(Utils.fechaISO(hoy))}.`;
+
+  document.querySelectorAll('[data-fecha-de]').forEach(span => {
+    const iso = semana[span.dataset.fechaDe];
+    if (iso) span.textContent = fechaCorta(iso);
+  });
+
+  bloquearDiasPasados(semana);
+}
+
+// Un día que ya pasó queda en rojo, no se puede elegir y al pasar el mouse explica por qué.
+// (Hoy todavía se puede elegir.)
+function bloquearDiasPasados(semana) {
+  const hoyISO = Utils.fechaISO();
+  checkboxesDias.forEach(checkbox => {
+    const iso = semana[checkbox.id];
+    const label = document.querySelector(`label[for="${checkbox.id}"]`);
+    if (!iso || !label || iso >= hoyISO) return;
+
+    checkbox.checked = false;
+    checkbox.disabled = true;
+    label.classList.add('day-label--pasado');
+    label.dataset.tooltip = `No se puede elegir: el ${fechaCorta(iso)} ya pasó`;
+    label.setAttribute('aria-disabled', 'true');
+  });
+}
+
+mostrarSemana();
+
 // El id de cada checkbox (lunes, martes, miercoles...) coincide con el
 // campo "dia" que devuelve /api/menu, así que se usa directamente como valor.
 // Se recorre en orden del DOM, por lo que los días quedan Lunes → Sábado.
@@ -60,20 +115,55 @@ function construirUrlPedido(dias) {
   return url.toString();
 }
 
-// Marca los días que el empleado guardó la última vez (GET /api/asistencia).
-// defaultChecked también se actualiza: así "Cancelar" vuelve a este estado.
-async function cargarAsistenciaGuardada() {
-  try {
-    const dias = await Api.Asistencia.obtener();
-    if (!dias) return; // nunca configuró: queda el valor por defecto del HTML
+/* ── Selección en curso (borrador local) ──
+   La pantalla arranca con todos los días en gris. Lo que el usuario va tocando
+   se guarda al instante en localStorage (es sincrónico: ni un F5 inmediato lo
+   pierde, y funciona sin conexión). Es por usuario y por semana de pedido, así
+   no se mezcla con otra persona en la misma PC ni con una semana vieja.
+   Se borra al confirmar (ya quedó guardado en el servidor) o al cancelar. */
+const PREFIJO_BORRADOR = 'aromas_asistencia_borrador_';
 
-    checkboxesDias.forEach(checkbox => {
-      checkbox.checked = dias.includes(checkbox.id);
-      checkbox.defaultChecked = checkbox.checked;
-    });
+function claveBorrador() {
+  const usuario = Sesion.usuario();
+  return PREFIJO_BORRADOR + (usuario && usuario.id != null ? usuario.id : 'anonimo');
+}
+
+function semanaActual() {
+  return Utils.semanaDePedido().lunes;
+}
+
+function guardarBorrador() {
+  try {
+    localStorage.setItem(claveBorrador(), JSON.stringify({
+      semana: semanaActual(),
+      dias: obtenerDiasSeleccionados(),
+      guardado: Date.now()
+    }));
   } catch (error) {
-    console.error('No se pudo cargar la asistencia guardada:', error);
+    console.warn('No se pudo guardar la selección de días:', error);
   }
+}
+
+function borrarBorrador() {
+  try {
+    localStorage.removeItem(claveBorrador());
+  } catch (error) { /* nada que hacer */ }
+}
+
+function restaurarBorrador() {
+  let borrador = null;
+  try {
+    borrador = JSON.parse(localStorage.getItem(claveBorrador()));
+  } catch (error) { /* borrador ilegible: se ignora */ }
+
+  if (!borrador || borrador.semana !== semanaActual() || !Array.isArray(borrador.dias)) {
+    borrarBorrador();
+    return;
+  }
+  checkboxesDias.forEach(checkbox => {
+    // Un día que ya pasó no se recupera aunque estuviera en el borrador
+    checkbox.checked = !checkbox.disabled && borrador.dias.includes(checkbox.id);
+  });
 }
 
 /* ── Eventos ── */
@@ -92,6 +182,7 @@ btnConfirmar.addEventListener('click', async (evento) => {
   btnConfirmar.classList.add('esta-cargando');
   try {
     await Api.Asistencia.guardar(dias); // PUT /api/asistencia
+    borrarBorrador();                   // ya quedó en el servidor
     window.location.href = construirUrlPedido(dias);
   } catch (error) {
     mostrarError(error.message);
@@ -99,19 +190,27 @@ btnConfirmar.addEventListener('click', async (evento) => {
   }
 });
 
-// Cancelar: vuelve cada casilla al último estado guardado
-// (o al del HTML si nunca guardó) sin recargar la página.
+// Cancelar: deselecciona todos los días (vuelven a gris) sin recargar la página.
+// No guarda nada: lo guardado solo cambia al apretar "Confirmar".
 btnCancelar.addEventListener('click', (evento) => {
   evento.preventDefault();
   checkboxesDias.forEach(checkbox => {
-    checkbox.checked = checkbox.defaultChecked;
+    checkbox.checked = false;
   });
+  borrarBorrador();
   ocultarError();
 });
 
-// Apenas el usuario toca un día, desaparece el mensaje de error.
+// Cada día que se toca se guarda al instante y desaparece el mensaje de error.
 checkboxesDias.forEach(checkbox => {
-  checkbox.addEventListener('change', ocultarError);
+  checkbox.addEventListener('change', () => {
+    guardarBorrador();
+    ocultarError();
+  });
 });
 
-if (Sesion.autorizado) cargarAsistenciaGuardada();
+// Arranca todo en gris; si había una selección en curso, se recupera.
+checkboxesDias.forEach(checkbox => {
+  checkbox.checked = false;
+});
+if (Sesion.autorizado) restaurarBorrador();

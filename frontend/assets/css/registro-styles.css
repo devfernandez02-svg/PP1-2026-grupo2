@@ -142,6 +142,63 @@ main {
   color: var(--color-naranja);
 }
 
+/* ── Teléfono: prefijo +54 9 pegado al campo ── */
+.tel-grupo {
+  display: flex;
+  align-items: stretch;
+}
+
+.tel-prefijo {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+  height: 52px;
+  padding: 0 14px;
+  border: 1.5px solid var(--color-borde);
+  border-right: none;
+  border-radius: 10px 0 0 10px;
+  background: #f4f6f8;
+  font-size: 15px;
+  font-weight: 700;
+  color: #333;
+  white-space: nowrap;
+  transition: border-color 0.15s ease;
+}
+
+.tel-bandera {
+  font-size: 18px;
+  line-height: 1;
+}
+
+.tel-grupo input {
+  border-radius: 0 10px 10px 0;
+  min-width: 0;
+}
+
+.tel-grupo:focus-within .tel-prefijo {
+  border-color: var(--color-naranja);
+}
+
+.tel-grupo:has(.input-error) .tel-prefijo {
+  border-color: #d93025;
+}
+
+/* Ayuda debajo: muestra la localidad detectada por el código de área */
+.tel-ayuda {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: 6px;
+  font-size: 13px;
+  color: #6b6b6b;
+}
+
+.tel-ayuda--ok {
+  color: #1e7b34;
+  font-weight: 600;
+}
+
 /* Validación (registro.js) */
 .form-group input.input-error {
   border-color: #d93025;
@@ -193,13 +250,30 @@ main {
 }
 
 .login-text {
-  font-size: 15px;
+  font-size: 18px;
+  color: #333;
 }
 
 .login-link {
+  margin-left: 4px;
   color: var(--color-naranja);
+  font-size: 19px;
   font-weight: 700;
   text-decoration: underline;
+  text-underline-offset: 4px;
+  text-decoration-thickness: 2px;
+  transition: color 0.15s ease;
+}
+
+.login-link:hover,
+.login-link:focus-visible {
+  color: var(--color-naranja-hover);
+}
+
+.login-link:focus-visible {
+  outline: 2px solid var(--color-naranja);
+  outline-offset: 3px;
+  border-radius: 4px;
 }
 
 /* footer */

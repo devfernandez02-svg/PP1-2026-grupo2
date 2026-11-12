@@ -34,7 +34,7 @@ form.addEventListener(`submit`, async function (evento) {
     mostrarError(cajaErrorEmail, `Campo Obligatorio`);
     esValido = false;
   } else if (!Utils.esEmailValido(email)) {
-    mostrarError(cajaErrorEmail, `Esto no es un correo`);
+    mostrarError(cajaErrorEmail, Utils.MENSAJE_EMAIL);
     esValido = false;
   } else {
     limpiarError(cajaErrorEmail);
@@ -75,3 +75,16 @@ const motivo = new URLSearchParams(window.location.search).get(`motivo`);
 if (MENSAJES_MOTIVO[motivo]) {
   UI.aviso(MENSAJES_MOTIVO[motivo], `info`, 4500);
 }
+
+// Ojo: mostrar / ocultar la contraseña. Es un <button type="button">,
+// así responde a clic, Enter y Espacio sin enviar el formulario.
+const inputContraseña = document.querySelector(`#usuario-password`);
+const botonVerContraseña = document.querySelector(`#ver-password`);
+
+botonVerContraseña.addEventListener(`click`, () => {
+  const mostrar = inputContraseña.type === `password`;
+  inputContraseña.type = mostrar ? `text` : `password`;
+  botonVerContraseña.setAttribute(`aria-pressed`, String(mostrar));
+  botonVerContraseña.setAttribute(`aria-label`, mostrar ? `Ocultar contraseña` : `Mostrar contraseña`);
+  inputContraseña.focus(); // se puede seguir escribiendo sin volver a hacer clic en el campo
+});

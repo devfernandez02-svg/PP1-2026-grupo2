@@ -8,6 +8,7 @@
 
 const PANTALLA_LOGIN = 'Pantalla_1-login.html';
 const EDAD_MINIMA = 16;
+const EDAD_MAXIMA = 110; // más que esto es casi seguro un error de tipeo en el año
 
 const formRegistro = document.querySelector('.register-form');
 const botonCrear = formRegistro.querySelector('.btn-primary');
@@ -42,17 +43,21 @@ const REGLAS = {
     if (!valor) return 'Ingresá tu fecha de nacimiento.';
     const iso = Utils.textoAISO(valor);
     if (!iso) return 'La fecha debe tener el formato dd/mm/aaaa.';
+    // Cada caso con su propio mensaje (BUG-001: 01/01/1920 decía "al menos 16 años")
+    if (iso > Utils.fechaISO()) return 'La fecha de nacimiento no puede ser posterior a hoy.';
     const edad = edadDesde(iso);
-    if (edad < EDAD_MINIMA || edad > 100) return `Tenés que tener al menos ${EDAD_MINIMA} años.`;
+    if (edad < EDAD_MINIMA) return `Tenés que tener al menos ${EDAD_MINIMA} años.`;
+    if (edad > EDAD_MAXIMA) return `Revisá la fecha: no puede indicar más de ${EDAD_MAXIMA} años.`;
     return null;
   },
   email: (valor) => {
     if (!valor) return 'Ingresá tu email.';
-    return Utils.esEmailValido(valor) ? null : 'Esto no es un correo válido.';
+    return Utils.esEmailValido(valor) ? null : Utils.MENSAJE_EMAIL;
   },
+  // Argentina: código de área de Santa Fe o provincia vecina + número (ver Utils.Telefono en api.js)
   telefono: (valor) => {
-    if (!valor) return 'Ingresá tu número de teléfono.';
-    return /^\d{8,15}$/.test(valor) ? null : 'Usá entre 8 y 15 números, sin espacios ni guiones.';
+    const analisis = Utils.Telefono.analizar(valor);
+    return analisis.ok ? null : analisis.mensaje;
   },
   usuario: (valor) => {
     if (!valor) return 'Elegí un nombre de usuario.';
@@ -75,7 +80,9 @@ function cajaError(input) {
     caja.setAttribute('role', 'alert');
     caja.id = `error-${input.id}`;
     grupo.appendChild(caja);
-    input.setAttribute('aria-describedby', caja.id);
+    // Se suma a lo que ya describa al campo (ej.: la ayuda del teléfono)
+    const descripcion = [input.getAttribute('aria-describedby'), caja.id].filter(Boolean).join(' ');
+    input.setAttribute('aria-describedby', descripcion);
   }
   return caja;
 }
@@ -111,7 +118,7 @@ formRegistro.addEventListener('submit', async (evento) => {
     nombre: valorDe('nombre'),
     fechaNacimiento: valorDe('fecha'),
     email: valorDe('email').toLowerCase(),
-    telefono: valorDe('telefono'),
+    telefono: Utils.Telefono.analizar(valorDe('telefono')).numero, // '+5493415551234'
     usuario: valorDe('usuario'),
     password: valorDe('contrasena')
   };
@@ -124,7 +131,10 @@ formRegistro.addEventListener('submit', async (evento) => {
     setTimeout(() => { window.location.href = PANTALLA_LOGIN; }, 1800);
   } catch (error) {
     // Errores del server (ej: email repetido) se muestran en el campo que corresponde
-    const campo = /usuario/i.test(error.message) ? 'usuario' : /email/i.test(error.message) ? 'email' : null;
+    const campo = /usuario/i.test(error.message) ? 'usuario'
+      : /email/i.test(error.message) ? 'email'
+      : /tel[eé]fono|c[oó]digo de [aá]rea|n[uú]mero/i.test(error.message) ? 'telefono'
+      : null;
     if (campo) mostrarErrorCampo(CAMPOS[campo], error.message);
     else UI.aviso(error.message, 'error');
     botonCrear.disabled = false;
@@ -149,8 +159,20 @@ CAMPOS.fecha.addEventListener('input', () => {
   CAMPOS.fecha.value = [numeros.slice(0, 2), numeros.slice(2, 4), numeros.slice(4)].filter(Boolean).join('/');
 });
 
+// Teléfono: se permiten números, espacios, guiones, paréntesis y +
+// (así se puede pegar "+54 9 341 555-1234"). Debajo se muestra la localidad
+// que corresponde al código de área a medida que se escribe.
+const ayudaTelefono = document.querySelector('#tel-ayuda');
+const AYUDA_TELEFONO = ayudaTelefono.textContent;
+
 CAMPOS.telefono.addEventListener('input', () => {
-  CAMPOS.telefono.value = CAMPOS.telefono.value.replace(/\D/g, '');
+  CAMPOS.telefono.value = CAMPOS.telefono.value.replace(/[^\d\s()+-]/g, '');
+
+  const analisis = Utils.Telefono.analizar(CAMPOS.telefono.value);
+  ayudaTelefono.classList.toggle('tel-ayuda--ok', analisis.ok);
+  if (analisis.ok) ayudaTelefono.textContent = `✓ ${analisis.localidad} · ${Utils.Telefono.formatear(analisis.numero)}`;
+  else if (analisis.localidad) ayudaTelefono.textContent = `${analisis.localidad} · ${analisis.mensaje}`;
+  else ayudaTelefono.textContent = AYUDA_TELEFONO;
 });
 
 CAMPOS.usuario.addEventListener('input', () => {

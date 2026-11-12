@@ -88,6 +88,8 @@ a {
   align-items: center;
   gap: 1rem;
   margin-bottom: 2rem;
+  padding-bottom: 1rem;
+  border-bottom: 1px solid rgba(90, 90, 90, 0.15);
   flex-wrap: wrap;
 }
 
@@ -95,117 +97,488 @@ a {
   flex-shrink: 0;
 }
 
-/* ── Selector de día (sin JS: details + radios + :has()) ── */
-.day-select {
-  position: relative;
-  flex: 1;
-  min-width: 220px;
-}
-
-.day-select-summary {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 0.75rem;
-  list-style: none;
-  cursor: pointer;
+/* ══════════════════════════════════════════════
+   CALENDARIO DE LA SEMANA
+   ══════════════════════════════════════════════ */
+.semana {
   background: #ffffff;
-  border: 1px solid rgba(90,90,90,0.3);
-  border-radius: 8px;
-  padding: 0.7rem 1.1rem;
-  user-select: none;
+  border: 1px solid rgba(28, 28, 28, 0.06);
+  border-radius: 18px;
+  box-shadow: 0 22px 44px -24px rgba(28, 28, 28, 0.45), 0 2px 6px rgba(28, 28, 28, 0.05);
+  overflow: hidden;
+  margin-bottom: 3rem;
 }
 
-.day-select-summary::-webkit-details-marker {
-  display: none;
+.semana__cabecera {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.75rem 1.5rem 1.6rem;
+  background:
+    radial-gradient(120% 140% at 100% 0%, rgba(192, 24, 42, 0.38) 0%, rgba(192, 24, 42, 0) 55%),
+    linear-gradient(135deg, #1C1C1C 0%, #241416 100%);
+  color: #ffffff;
 }
 
-.day-select-text {
+/* Filete rojo → dorado bajo la cabecera */
+.semana__cabecera::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: linear-gradient(90deg, #C0182A 0%, #D4A843 50%, #C0182A 100%);
+}
+
+.semana__info {
+  text-align: center;
+  min-width: 0;
+}
+
+.semana__eyebrow {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #D4A843;
+}
+
+.semana__titulo {
   font-family: 'Playfair Display', serif;
-  font-size: clamp(1rem, 2.4vw, 1.3rem);
+  font-size: clamp(1.35rem, 3.2vw, 2rem);
   font-weight: 700;
-  letter-spacing: 0.1em;
+  letter-spacing: 0.02em;
+  margin: 0.35rem 0 0.4rem;
+}
+
+.semana__visibilidad {
+  font-size: 0.85rem;
+  color: rgba(255, 255, 255, 0.7);
+}
+
+.semana__nav {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.06);
+  color: #ffffff;
+  cursor: pointer;
+  transition: background 0.2s, border-color 0.2s, transform 0.15s;
+}
+
+.semana__nav svg {
+  width: 20px;
+  height: 20px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.semana__nav:hover:not(:disabled),
+.semana__nav:focus-visible {
+  background: #C0182A;
+  border-color: #C0182A;
+  outline: none;
+}
+
+.semana__nav:active:not(:disabled) {
+  transform: scale(0.94);
+}
+
+.semana__nav:disabled {
+  opacity: 0.28;
+  cursor: not-allowed;
+}
+
+/* ── Estado del menú y del borrador ── */
+.semana__estado {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: center;
+  gap: 0.6rem 1rem;
+  padding: 1.15rem 1.5rem 0;
+}
+
+.estado-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.35rem 0.85rem;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  background: rgba(90, 90, 90, 0.1);
   color: #5A5A5A;
+}
+
+.estado-pill__punto {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: currentColor;
+}
+
+.estado-pill--publicado { background: rgba(46, 150, 46, 0.12); color: #1f7a1f; }
+.estado-pill--pendiente { background: rgba(212, 168, 67, 0.2); color: #8a6412; }
+.estado-pill--pendiente .estado-pill__punto { animation: latido 1.8s ease-in-out infinite; }
+
+@keyframes latido {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(212, 168, 67, 0.6); }
+  50% { box-shadow: 0 0 0 5px rgba(212, 168, 67, 0); }
+}
+
+.borrador-info {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  font-size: 0.8rem;
+  color: #5A5A5A;
+}
+
+.borrador-info[hidden] { display: none; }
+
+.borrador-info svg {
+  width: 15px;
+  height: 15px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.borrador-info--error { color: #C0182A; font-weight: 600; }
+
+.semana__link {
+  background: none;
+  border: none;
+  padding: 0;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #C0182A;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  cursor: pointer;
+}
+
+.semana__link[hidden] { display: none; }
+
+/* ── Casilleros de los días ── */
+.semana__dias {
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 0.75rem;
+  padding: 1.25rem 1.5rem;
+}
+
+.dia-tile {
+  --acento: transparent;
+  --punto: #b5b5b5;
+  position: relative;
+  width: 100%;
+  min-height: 132px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0.15rem;
+  padding: 1.05rem 0.4rem 0.85rem;
+  border-radius: 14px;
+  border: 1px solid rgba(28, 28, 28, 0.1);
+  background: #ffffff;
+  color: #1C1C1C;
+  font-family: 'Inter', sans-serif;
+  cursor: pointer;
+  overflow: hidden;
+  transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+}
+
+/* Filete de color arriba: verde publicado, dorado pendiente */
+.dia-tile::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 20%;
+  right: 20%;
+  height: 3px;
+  border-radius: 0 0 3px 3px;
+  background: var(--acento);
+}
+
+.dia-tile:hover {
+  transform: translateY(-3px);
+  border-color: rgba(192, 24, 42, 0.35);
+  box-shadow: 0 12px 24px -14px rgba(28, 28, 28, 0.5);
+}
+
+.dia-tile:focus-visible {
+  outline: 2px solid #C0182A;
+  outline-offset: 2px;
+}
+
+.dia-tile__nombre {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #5A5A5A;
+}
+
+.dia-tile__numero {
+  font-family: 'Playfair Display', serif;
+  font-size: 2.15rem;
+  font-weight: 900;
+  line-height: 1.05;
+}
+
+.dia-tile__mes {
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: #5A5A5A;
+}
+
+.dia-tile__estado {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: auto;
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  background: rgba(28, 28, 28, 0.05);
+  font-size: 0.7rem;
+  font-weight: 600;
   white-space: nowrap;
+  max-width: 100%;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 
-.day-chosen {
-  display: none;
+.dia-tile__punto {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--punto);
+  flex-shrink: 0;
 }
 
-.day-select:has(.day-radio:checked) .day-placeholder {
-  display: none;
+.dia-tile__hoy {
+  position: absolute;
+  top: 7px;
+  right: 7px;
+  padding: 1px 6px;
+  border-radius: 999px;
+  background: #C0182A;
+  color: #ffffff;
+  font-size: 0.58rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 
-.day-select:has(.day-radio[value="lunes"]:checked) [data-day="lunes"] { display: inline; }
-.day-select:has(.day-radio[value="martes"]:checked) [data-day="martes"] { display: inline; }
-.day-select:has(.day-radio[value="miercoles"]:checked) [data-day="miercoles"] { display: inline; }
-.day-select:has(.day-radio[value="jueves"]:checked) [data-day="jueves"] { display: inline; }
-.day-select:has(.day-radio[value="viernes"]:checked) [data-day="viernes"] { display: inline; }
-.day-select:has(.day-radio[value="sabado"]:checked) [data-day="sabado"] { display: inline; }
-.day-select:has(.day-radio[value="domingo"]:checked) [data-day="domingo"] { display: inline; }
+.dia-tile--publicado { --acento: #2e962e; --punto: #2e962e; }
+.dia-tile--pendiente,
+.dia-tile--vacio     { --acento: #D4A843; --punto: #D4A843; }
 
-.day-select-arrow {
+.dia-tile--libre {
+  background: #FBF8F4;
+  border-style: dashed;
+  border-color: rgba(28, 28, 28, 0.22);
+}
+
+.dia-tile--libre .dia-tile__numero { color: #a3a3a3; }
+.dia-tile--libre .dia-tile__estado { color: #C0182A; background: rgba(192, 24, 42, 0.07); }
+.dia-tile--libre .dia-tile__punto  { display: none; }
+.dia-tile--libre .dia-tile__estado::before { content: "+"; font-size: 0.85rem; line-height: 1; }
+
+.dia-tile--feriado,
+.dia-tile--conflicto {
+  background: repeating-linear-gradient(135deg, #f5f0ea 0 8px, #ede6dd 8px 16px);
+  color: #8a8a8a;
+  --punto: #C0182A;
+}
+
+.dia-tile--feriado { cursor: not-allowed; }
+.dia-tile--feriado:hover { transform: none; box-shadow: none; border-color: rgba(28, 28, 28, 0.1); }
+.dia-tile--feriado .dia-tile__estado,
+.dia-tile--conflicto .dia-tile__estado { color: #C0182A; }
+.dia-tile--conflicto { border: 1.5px solid #C0182A; }
+
+/* Día que se está viendo/editando */
+.dia-tile--activo,
+.dia-tile--activo:hover {
+  background: #1C1C1C;
+  border-color: #1C1C1C;
+  color: #ffffff;
+  transform: translateY(-3px);
+  box-shadow: 0 16px 30px -14px rgba(28, 28, 28, 0.75);
+}
+
+.dia-tile--activo .dia-tile__nombre,
+.dia-tile--activo .dia-tile__mes { color: rgba(255, 255, 255, 0.65); }
+.dia-tile--activo .dia-tile__numero { color: #D4A843; }
+.dia-tile--activo .dia-tile__estado { background: rgba(255, 255, 255, 0.1); color: #ffffff; }
+
+/* Mientras carga la semana */
+.dia-tile--esqueleto {
+  display: block;
+  cursor: default;
+  border-color: transparent;
+  background: linear-gradient(90deg, #f1ece6 0%, #faf7f3 50%, #f1ece6 100%);
+  background-size: 200% 100%;
+  animation: brillo 1.2s ease-in-out infinite;
+}
+
+.dia-tile--esqueleto:hover { transform: none; box-shadow: none; }
+
+@keyframes brillo {
+  from { background-position: 100% 0; }
+  to   { background-position: -100% 0; }
+}
+
+/* ── Referencias ── */
+.semana__leyenda {
+  list-style: none;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.5rem 1.25rem;
+  padding: 0 1.5rem 1.35rem;
+  font-size: 0.75rem;
+  color: #5A5A5A;
+}
+
+.semana__leyenda li {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+}
+
+.leyenda-punto {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+}
+
+.leyenda-punto--publicado { background: #2e962e; }
+.leyenda-punto--pendiente { background: #D4A843; }
+.leyenda-punto--libre     { border: 1.5px dashed #9a9a9a; }
+.leyenda-punto--feriado   { border-radius: 3px; background: repeating-linear-gradient(135deg, #e3dad0 0 2px, #f5f0ea 2px 4px); border: 1px solid #c9bfb3; }
+
+/* ══════════════════════════════════════════════
+   ENCABEZADO DE CADA DÍA
+   ══════════════════════════════════════════════ */
+.day-section {
+  scroll-margin-top: 1.5rem;
+}
+
+.day-titulo {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  flex: 1;
+  min-width: 0;
+}
+
+.day-titulo__chip {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 64px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: #1C1C1C;
+  color: #ffffff;
+  box-shadow: 0 8px 18px -10px rgba(28, 28, 28, 0.7);
+  transition: background 0.2s;
+}
+
+.day-titulo__num {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.65rem;
+  font-weight: 900;
+  line-height: 1;
+  color: #D4A843;
+}
+
+.day-titulo__mes {
+  font-size: 0.62rem;
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  margin-top: 0.2rem;
+}
+
+.day-section--activa .day-titulo__chip { background: #C0182A; }
+.day-section--activa .day-titulo__num  { color: #ffffff; }
+
+.day-titulo__nombre {
+  font-family: 'Playfair Display', serif;
+  font-size: clamp(1.4rem, 3vw, 1.8rem);
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  line-height: 1.15;
+}
+
+.day-titulo__fecha {
+  font-size: 0.85rem;
+  color: #5A5A5A;
+  margin-top: 0.15rem;
+}
+
+.day-alerta {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.6rem;
+  margin: -0.75rem 0 1.5rem;
+  padding: 0.75rem 1rem;
+  border-radius: 10px;
+  border: 1px solid rgba(192, 24, 42, 0.3);
+  background: rgba(192, 24, 42, 0.07);
+  color: #9b1322;
+  font-size: 0.88rem;
+  font-weight: 500;
+}
+
+.day-alerta svg {
   width: 18px;
   height: 18px;
   flex-shrink: 0;
-  color: #5A5A5A;
-  transition: transform 0.2s ease;
+  margin-top: 1px;
 }
 
-.day-select[open] .day-select-arrow {
-  transform: rotate(180deg);
+.semana-vacia {
+  text-align: center;
+  padding: 2.5rem 1.5rem;
+  border: 1.5px dashed rgba(90, 90, 90, 0.3);
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.55);
 }
 
-.day-options {
-  position: absolute;
-  top: calc(100% + 6px);
-  left: 0;
-  right: 0;
-  background: #ffffff;
-  border: 1px solid rgba(90,90,90,0.25);
-  border-radius: 8px;
-  box-shadow: 0 12px 28px rgba(0,0,0,0.16), 0 2px 8px rgba(0,0,0,0.08);
-  list-style: none;
-  padding: 0.4rem;
-  z-index: 10;
-  max-height: 260px;
-  overflow-y: auto;
-}
-
-.day-radio {
-  position: absolute;
-  opacity: 0;
-  pointer-events: none;
-}
-
-.day-options label {
-  display: block;
-  padding: 0.55rem 0.8rem;
-  border-radius: 6px;
-  font-family: 'Inter', sans-serif;
-  font-size: 0.9rem;
-  font-weight: 500;
-  color: #1C1C1C;
-  cursor: pointer;
-  transition: background 0.15s, color 0.15s;
-}
-
-.day-options label:hover {
-  background: rgba(192, 24, 42, 0.08);
-}
-
-.day-radio:checked + label {
-  background: rgba(192, 24, 42, 0.14);
-  color: #C0182A;
+.semana-vacia__titulo {
+  font-family: 'Playfair Display', serif;
+  font-size: 1.3rem;
   font-weight: 700;
+  margin-bottom: 0.35rem;
 }
 
-.day-radio:focus-visible + label {
-  outline: 2px solid #C0182A;
-  outline-offset: -2px;
+.semana-vacia__texto {
+  font-size: 0.9rem;
+  color: #5A5A5A;
 }
 
 /* ── Cuerpo del día: grilla de plato + botón de agregar plato ── */
@@ -367,6 +740,39 @@ a {
 .btn-confirm:focus-visible {
   background: #0e9515;
   box-shadow: 0 8px 22px rgba(66, 192, 24, 0.45);
+}
+
+.btn-confirm:disabled {
+  opacity: 0.6;
+  cursor: wait;
+  box-shadow: none;
+}
+
+/* Descartar borrador: acción secundaria, menos llamativa que Publicar */
+.btn-secundario {
+  font-family: 'Inter', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 600;
+  letter-spacing: 0.03em;
+  padding: 0.65rem 1.4rem;
+  border-radius: 8px;
+  cursor: pointer;
+  background: transparent;
+  color: #5A5A5A;
+  border: 1.5px solid rgba(90, 90, 90, 0.35);
+  transition: color 0.2s, border-color 0.2s, background 0.2s;
+}
+
+.btn-secundario:hover,
+.btn-secundario:focus-visible {
+  color: #C0182A;
+  border-color: #C0182A;
+  background: rgba(192, 24, 42, 0.05);
+  outline: none;
+}
+
+.btn-secundario[hidden] {
+  display: none;
 }
 
 /* ══════════════════════════════════════════════
@@ -562,6 +968,10 @@ a {
     grid-template-columns: repeat(2, 1fr);
     gap: 1.2rem;
   }
+
+  .semana__dias {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
 }
 
 /* Mobile */
@@ -611,7 +1021,8 @@ a {
   }
 
   .btn-cancel,
-  .btn-confirm {
+  .btn-confirm,
+  .btn-secundario {
     width: 100%;
     padding: 0.75rem;
     font-size: 1rem;
@@ -620,5 +1031,70 @@ a {
 
   .modal-acciones {
     flex-direction: column-reverse;
+  }
+
+  /* Calendario */
+  .semana {
+    border-radius: 14px;
+    margin-bottom: 2.25rem;
+  }
+
+  .semana__cabecera {
+    gap: 0.5rem;
+    padding: 1.35rem 0.85rem 1.25rem;
+  }
+
+  .semana__nav {
+    width: 38px;
+    height: 38px;
+  }
+
+  .semana__visibilidad {
+    font-size: 0.78rem;
+  }
+
+  .semana__estado {
+    padding: 1rem 1rem 0;
+  }
+
+  .semana__dias {
+    gap: 0.55rem;
+    padding: 1rem;
+  }
+
+  .dia-tile {
+    min-height: 112px;
+    padding: 0.85rem 0.3rem 0.7rem;
+  }
+
+  .dia-tile__numero {
+    font-size: 1.75rem;
+  }
+
+  .semana__leyenda {
+    padding: 0 1rem 1.1rem;
+  }
+
+  .day-titulo__chip {
+    width: 52px;
+    height: 56px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .dia-tile,
+  .semana__nav,
+  .day-titulo__chip {
+    transition: none;
+  }
+
+  .dia-tile:hover,
+  .dia-tile--activo {
+    transform: none;
+  }
+
+  .estado-pill--pendiente .estado-pill__punto,
+  .dia-tile--esqueleto {
+    animation: none;
   }
 }

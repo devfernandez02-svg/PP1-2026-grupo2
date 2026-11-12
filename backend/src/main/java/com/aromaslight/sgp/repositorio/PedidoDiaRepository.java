@@ -25,6 +25,15 @@ public interface PedidoDiaRepository extends JpaRepository<PedidoDia, Long> {
 
     boolean existsByMenuDia(MenuDia menuDia);
 
+    // Al declarar un feriado: todas las líneas de ese día (de pedidos no cancelados), con pedido y empleado.
+    @Query("""
+            select pd from PedidoDia pd
+            join fetch pd.pedido pe
+            join fetch pe.usuario u
+            where pd.fechaEntrega = :fecha and pe.estado <> :cancelado
+            """)
+    List<PedidoDia> buscarVigentesPorFecha(@Param("fecha") LocalDate fecha, @Param("cancelado") EstadoPedido cancelado);
+
     long countByFechaEntregaAndPedidoEstado(LocalDate fecha, EstadoPedido estado);
 
     // ¿El empleado ya tiene otro pedido vigente esa semana? (evita contar dos veces en el consolidado)

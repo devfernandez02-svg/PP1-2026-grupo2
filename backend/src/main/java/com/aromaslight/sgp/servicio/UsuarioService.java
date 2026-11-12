@@ -38,7 +38,7 @@ public class UsuarioService {
         }
         aplicarNombreCompleto(usuario, req.nombre());
         usuario.setCorreo(correo);
-        usuario.setTelefono(req.telefono() == null || req.telefono().isBlank() ? null : req.telefono());
+        usuario.setTelefono(TelefonoArgentino.normalizar(req.telefono(), false));
         // Sin save(): la entidad está gestionada y JPA guarda los cambios al cerrar la transacción.
         return UsuarioDTO.desde(usuario);
     }

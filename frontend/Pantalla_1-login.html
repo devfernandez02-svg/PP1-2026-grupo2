@@ -33,9 +33,19 @@
                 <div class="grupo-campo">
                     <div class="label-row">
                         <label for="usuario-password">Contraseña</label>
-                        <a href="Pantalla_10-recuperar-contraseña.html" class="recuperar">Recuperar contraseña</a>
+                        <a href="Pantalla_10-recuperar-contraseña.html" class="recuperar">
+                            <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3 21 2"/><path d="M16 7l3 3"/><path d="M19 4l2 2"/></svg>
+                            ¿Olvidaste tu contraseña?
+                        </a>
                     </div>
-                    <input type="password" id="usuario-password" name="password" required placeholder="Introduce la contraseña" autocomplete="current-password">
+                    <!-- El ojo muestra / oculta la contraseña (login.js) -->
+                    <div class="campo-password">
+                        <input type="password" id="usuario-password" name="password" required placeholder="Introduce la contraseña" autocomplete="current-password">
+                        <button type="button" class="ver-password" id="ver-password" aria-label="Mostrar contraseña" aria-pressed="false" aria-controls="usuario-password">
+                            <svg class="ojo-abierto" viewBox="0 0 24 24" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
+                            <svg class="ojo-cerrado" viewBox="0 0 24 24" aria-hidden="true"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94"/><path d="M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19"/><path d="M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>
+                        </button>
+                    </div>
                     <p id="errorContraseña"></p>
                 </div>
 

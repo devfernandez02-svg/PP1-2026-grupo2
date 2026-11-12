@@ -48,6 +48,8 @@ function completarFormulario(perfil) {
   Object.entries(CAMPOS).forEach(([campo, input]) => {
     input.value = perfil[campo] || '';
   });
+  // '+5493415551234' -> '+54 9 341 555-1234'
+  CAMPOS.telefono.value = perfil.telefono ? Utils.Telefono.formatear(perfil.telefono) : '';
   mostrarFoto(perfil.foto);
   limpiarErrores();
 }
@@ -84,13 +86,16 @@ function validar(datos) {
     marcarError(CAMPOS.fechaNacimiento, 'La fecha de nacimiento debe tener el formato dd/mm/aaaa.', errores);
   }
   if (!Utils.esEmailValido(datos.email)) {
-    marcarError(CAMPOS.email, 'El email no es válido.', errores);
+    marcarError(CAMPOS.email, Utils.MENSAJE_EMAIL, errores);
   }
   if (datos.dni && !/^\d{7,8}$/.test(datos.dni)) {
     marcarError(CAMPOS.dni, 'El DNI debe tener 7 u 8 números, sin puntos.', errores);
   }
-  if (datos.telefono && !/^\d{8,15}$/.test(datos.telefono)) {
-    marcarError(CAMPOS.telefono, 'El teléfono debe tener entre 8 y 15 números.', errores);
+  // Opcional; si se completa, mismas reglas que en el registro (Utils.Telefono)
+  if (datos.telefono) {
+    const analisis = Utils.Telefono.analizar(datos.telefono);
+    if (analisis.ok) datos.telefono = analisis.numero;
+    else marcarError(CAMPOS.telefono, analisis.mensaje, errores);
   }
   return errores;
 }
@@ -173,9 +178,12 @@ CAMPOS.fechaNacimiento.addEventListener('input', () => {
   CAMPOS.fechaNacimiento.value = partes.join('/');
 });
 
-// DNI y teléfono: solo números
-[CAMPOS.dni, CAMPOS.telefono].forEach(input => {
-  input.addEventListener('input', () => { input.value = input.value.replace(/\D/g, ''); });
+// DNI: solo números
+CAMPOS.dni.addEventListener('input', () => { CAMPOS.dni.value = CAMPOS.dni.value.replace(/\D/g, ''); });
+
+// Teléfono: números, espacios, guiones, paréntesis y + (se muestra como +54 9 341 555-1234)
+CAMPOS.telefono.addEventListener('input', () => {
+  CAMPOS.telefono.value = CAMPOS.telefono.value.replace(/[^\d\s()+-]/g, '');
 });
 
 if (Sesion.autorizado) cargarPerfil();

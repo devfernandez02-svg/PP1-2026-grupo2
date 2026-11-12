@@ -17,6 +17,17 @@ public final class FeriadoDTOs {
         }
     }
 
+    /**
+     * Qué se pierde si ese día pasa a ser feriado. La pantalla 8 lo muestra antes de confirmar.
+     * empleados = personas distintas con pedido ese día (a ellas se les deja una notificación).
+     */
+    public record ImpactoDTO(LocalDate fecha, boolean hayMenu, boolean menuPublicado, int platos,
+                             int pedidosConfirmados, int pedidosBorrador, int empleados) {
+        public boolean vacio() {
+            return !hayMenu && pedidosConfirmados == 0 && pedidosBorrador == 0;
+        }
+    }
+
     public record MotivoRequest(
             @NotBlank(message = "Ingresá el motivo del feriado.")
             @Size(min = 3, max = 120, message = "El motivo debe tener entre 3 y 120 caracteres.") String motivo) { }

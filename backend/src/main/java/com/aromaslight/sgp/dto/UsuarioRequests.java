@@ -1,6 +1,5 @@
 package com.aromaslight.sgp.dto;
 
-import jakarta.validation.constraints.Email;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
@@ -15,9 +14,11 @@ public final class UsuarioRequests {
     public record PerfilRequest(
             @NotBlank(message = "Ingresá tu nombre.")
             @Size(min = 3, max = 120, message = "El nombre debe tener entre 3 y 120 caracteres.") String nombre,
-            @NotBlank(message = "Ingresá tu email.") @Email(message = "El email no es válido.")
+            @NotBlank(message = "Ingresá tu email.")
+            @Pattern(regexp = AuthDTOs.EMAIL_REGEX, message = AuthDTOs.EMAIL_MENSAJE)
             @Size(max = 120, message = "El email es demasiado largo.") String email,
-            @Pattern(regexp = "^$|^\\d{8,15}$", message = "El teléfono debe tener entre 8 y 15 números.") String telefono) { }
+            // Opcional. Formato y código de área los valida y normaliza TelefonoArgentino (UsuarioService)
+            @Size(max = 30, message = "El teléfono es demasiado largo.") String telefono) { }
 
     public record CambioRolRequest(
             @NotBlank @Pattern(regexp = "EMPLEADO|ADMIN", message = "Rol inválido.") String rol) { }

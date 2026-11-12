@@ -38,6 +38,17 @@ font-size:24px;
 .dato__titulo{
 font-size:15px;
 color:#444;
+font-weight:bold;
+}
+
+/* Texto que explica qué mide cada dato */
+.dato__ayuda{
+margin-top:8px;
+padding-top:12px;
+border-top:1px solid #e3e5ea;
+font-size:16px;
+line-height:1.4;
+color:#2b2f38;
 }
 
 /* ── Accesos ── */
@@ -92,11 +103,11 @@ flex:1;
 .acceso__ir{
 align-self:flex-start;
 margin-top:6px;
-padding:10px 18px;
+padding:12px 26px;
 border-radius:7px;
 color:white;
 font-weight:bold;
-font-size:14px;
+font-size:16px;
 background:#6b7280;
 }
 

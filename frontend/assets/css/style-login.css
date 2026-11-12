@@ -121,8 +121,9 @@ main {
 .label-row {
     display: flex;
     align-items: center;
-    justify-content: flex-start;
-    gap: 24px;
+    justify-content: space-between; /* el link queda a la derecha, alineado con el borde del campo */
+    flex-wrap: wrap;
+    gap: 6px 24px;
     margin-bottom: 0;
 }
 
@@ -137,17 +138,43 @@ main {
 }
 
 /* ===== LINK RECUPERAR ===== */
+/* Dorado de la marca: se distingue del texto gris y de los botones */
 .recuperar {
-    color: var(--text-muted);
-    font-size: 14px;
-    text-decoration: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 7px;
+    color: #D4A843;
+    font-size: 15px;
+    font-weight: 600;
+    text-decoration: underline;
+    text-decoration-color: rgba(212, 168, 67, 0.45);
+    text-underline-offset: 4px;
     margin-bottom: 8px;
     white-space: nowrap;
-    transition: color 0.2s;
+    transition: color 0.2s, text-decoration-color 0.2s;
 }
 
-.recuperar:hover {
-    color: var(--text-white);
+.recuperar svg {
+    width: 17px;
+    height: 17px;
+    flex-shrink: 0;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.recuperar:hover,
+.recuperar:focus-visible {
+    color: #f0c85c;
+    text-decoration-color: currentColor;
+}
+
+.recuperar:focus-visible {
+    outline: 2px solid #f0c85c;
+    outline-offset: 3px;
+    border-radius: 4px;
 }
 
 /* ===== INPUTS ===== */
@@ -172,6 +199,68 @@ main {
 .formulario input:focus {
     border-color: #3a5a8a;
     background-color: #200d14;
+}
+
+/* ===== OJO: MOSTRAR / OCULTAR CONTRASEÑA ===== */
+.campo-password {
+    position: relative;
+}
+
+.campo-password input {
+    padding-right: 54px; /* lugar para el ojo */
+}
+
+.ver-password {
+    position: absolute;
+    top: 50%;
+    right: 8px;
+    transform: translateY(-50%);
+    display: grid;
+    place-items: center;
+    width: 40px;
+    height: 40px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: transparent;
+    color: var(--text-muted);
+    cursor: pointer;
+    transition: color 0.2s, background-color 0.2s;
+}
+
+.ver-password svg {
+    width: 21px;
+    height: 21px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+.ver-password:hover,
+.ver-password:focus-visible {
+    color: var(--text-white);
+    background-color: rgba(255, 255, 255, 0.08);
+    outline: none;
+}
+
+.ver-password:focus-visible {
+    box-shadow: 0 0 0 2px #D4A843;
+}
+
+/* Oculta: ojo abierto ("mostrar"). Visible: ojo tachado ("ocultar") */
+.ver-password .ojo-cerrado,
+.ver-password[aria-pressed="true"] .ojo-abierto {
+    display: none;
+}
+
+.ver-password[aria-pressed="true"] .ojo-cerrado {
+    display: block;
+}
+
+.ver-password[aria-pressed="true"] {
+    color: #D4A843;
 }
 
 /* ===== BOTÓN INICIAR SESIÓN ===== */
