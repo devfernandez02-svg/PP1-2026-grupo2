@@ -1,5 +1,3 @@
-const API = 'http://localhost:8080/api';
-
 const ICONO_CHECK = `
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor"
        stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
@@ -53,7 +51,15 @@ const DIAS_RECIBIDOS = obtenerDiasRecibidos();
 const ID_PEDIDO = PARAMETROS.get('pedido');
 
 // Fecha real de cada día de la semana para la que se pide (lunes a sábado próximos).
-const FECHAS_SEMANA = Utils.semanaDePedido();
+// Si se modifica un pedido existente, se reemplaza por la semana de ese pedido.
+let FECHAS_SEMANA = Utils.semanaDePedido();
+
+// El domingo anterior al lunes "semana" hace que semanaDePedido() devuelva esa semana.
+function semanaDesdeLunes(lunesISO) {
+  const domingo = Utils.desdeISO(lunesISO);
+  domingo.setDate(domingo.getDate() - 1);
+  return Utils.semanaDePedido(domingo);
+}
 
 const NOMBRES_DIA = {
   lunes: 'LUNES',
@@ -64,7 +70,7 @@ const NOMBRES_DIA = {
   sabado: 'SÁBADO'
 };
 
-// Días que efectivamente tienen al menos un plato cargado.
+// Días que efectivamente tienen al menos un plato cargado (y no son feriado).
 // Solo a estos se les va a exigir una selección al guardar el pedido.
 let diasConPlatosDisponibles = [];
 
@@ -118,7 +124,7 @@ function crearTarjeta(plato) {
     <h3 class="card-title">${esc(plato.nombre)}</h3>
     <div class="card-img-wrap">
       ${crearBadgeStock(plato)}
-      <img src="${esc(Utils.urlImagen(plato.imagen))}" alt="${esc(plato.nombre)}" class="card-img" />
+      <img src="${esc(Utils.urlImagen(plato.imagen))}" alt="${esc(plato.alt || plato.nombre)}" class="card-img" />
     </div>
     <p class="card-desc">${esc(plato.descripcion)}</p>
     <button class="card-btn" type="button" aria-label="Seleccionar ${esc(plato.nombre)}" ${agotado ? 'disabled' : ''}>
@@ -150,7 +156,7 @@ function mostrarErrorGeneral(html) {
 }
 
 /* ══════════════════════════════════════════════
-   CARGA DE PLATOS (GET /api/platos)
+   CARGA DE PLATOS (GET /api/menu?publicado=true + GET /api/feriados)
    ══════════════════════════════════════════════ */
 function mostrarCargando() {
   const contenedor = document.querySelector('#dias-container');
@@ -171,9 +177,13 @@ async function cargarPlatos() {
   mostrarCargando();
 
   try {
-    const respuesta = await fetch(`${API}/platos`);
-    if (!respuesta.ok) throw new Error('HTTP ' + respuesta.status);
-    const platos = await respuesta.json();
+    const [platos, feriados, pedidoExistente] = await Promise.all([
+      Api.Menu.listarPublicado(),
+      Api.Feriados.listar(),
+      ID_PEDIDO ? Api.Pedidos.obtener(ID_PEDIDO).catch(() => null) : null
+    ]);
+
+    if (pedidoExistente) FECHAS_SEMANA = semanaDesdeLunes(pedidoExistente.semana);
 
     // Sin menú publicado: mensaje informativo (CU Consultar menú, excepción del paso 3)
     if (platos.length === 0) {
@@ -182,11 +192,20 @@ async function cargarPlatos() {
       return;
     }
 
+    const feriadoPorFecha = new Map(feriados.map(f => [f.fecha, f.motivo]));
+
     crearContenedoresDias();
     diasConPlatosDisponibles = [];
 
     DIAS_RECIBIDOS.forEach(dia => {
+      const fecha = FECHAS_SEMANA[dia];
       const nombre = NOMBRES_DIA[dia].toLowerCase();
+
+      // Los feriados aparecen bloqueados (no se reciben pedidos)
+      if (feriadoPorFecha.has(fecha)) {
+        mostrarMensajeDia(dia, `Feriado: ${feriadoPorFecha.get(fecha)}. Ese día no se reciben pedidos.`);
+        return;
+      }
 
       const platosDelDia = platos.filter(p => p.dia === dia);
       if (platosDelDia.length === 0) {
@@ -199,6 +218,7 @@ async function cargarPlatos() {
     });
 
     activarSeleccionDePlatos();
+    if (pedidoExistente) precargarPedido(pedidoExistente);
   } catch (error) {
     console.error('Error al cargar los platos:', error);
     mostrarErrorGeneral('Error al cargar los platos. Intente nuevamente más tarde.');
@@ -245,6 +265,15 @@ function activarSeleccionDePlatos() {
     }
     seleccionarTarjeta(tarjeta);
   });
+}
+
+// Modo "Modificar": marca los platos que ya tenía el pedido.
+function precargarPedido(pedido) {
+  pedido.items.forEach(item => {
+    const tarjeta = document.querySelector(`.dish-card[data-dia="${item.dia}"][data-id="${CSS.escape(item.platoId)}"]`);
+    if (tarjeta) seleccionarTarjeta(tarjeta);
+  });
+  document.querySelector('#btn-guardar').textContent = 'Guardar cambios';
 }
 
 /* ══════════════════════════════════════════════

@@ -2,18 +2,20 @@
 
 Todas las pantallas piden y guardan datos **solo** a través de `assets/JS/api.js`, que
 llama a la API REST del backend (`backend/`). Ya no hay modo demo ni archivos `data/*.json`:
-los datos salen de la base MySQL `sgp_aromaslight`.
+los datos salen de la base MySQL `pp1_pedidos`.
 
 ## 1. Cómo levantarlo
 
-1. Iniciar MySQL (XAMPP) y ejecutar `backend/bd/sgp_aromasligth.sql`.
+1. Iniciar MySQL (XAMPP) y ejecutar `backend/bd/sgp_aromasligth.sql` (crea la base `pp1_pedidos`).
 2. Requisitos: Java 17+ y Maven.
-3. Desde `backend/`: `mvn spring-boot:run`
-   (usuario/clave de la base: variables `DB_USER` / `DB_PASSWORD`; por defecto `root` sin clave).
+3. Desde `backend/`: `mvn spring-boot:run`. El usuario de la base es `root` y la clave se lee de la
+   variable de entorno `DB_PASSWORD` (si no existe, usa `cambiar` y falla con *Access denied*).
+   Con XAMPP, que trae `root` sin clave, hay que definir `DB_PASSWORD` vacía.
 4. Abrir **http://localhost:8080** → redirige al login.
 
 Spring sirve el frontend desde `../frontend` (ver `app.frontend-dir`), así front y API
-comparten origen y no hay problemas de CORS. Live Server en el puerto 5500 también funciona.
+comparten origen y no hay problemas de CORS. Live Server (puerto 5500) también funciona:
+`CorsConfig` autoriza `http://127.0.0.1:5500` y `http://localhost:5500`.
 
 Usuarios de prueba (del `.sql`), todos con la clave `cambiar123`:
 `laura.gimenez@empresa.com.ar` (administradora) y `martin.sosa@empresa.com.ar` (empleado).
@@ -25,10 +27,13 @@ La primera vez que cada uno entra, su clave se guarda hasheada con BCrypt.
 controlador/  recibe HTTP, valida el DTO y delega        (AuthController, PedidoController...)
 servicio/     reglas de negocio y transacciones           (PedidoService, MenuService...)
 repositorio/  acceso a datos con Spring Data JPA
-entidad/      una clase por tabla de sgp_aromaslight
-dto/          lo que viaja por la red (nunca se expone una entidad)
+entidad/      una clase por tabla de pp1_pedidos
+dto/          lo que viaja por la red (la única entidad que se expone tal cual es Plato, en /api/platos)
 seguridad/    token de sesión + interceptor + @SoloAdmin
+config/       CorsConfig, WebConfig (sirve el front e instala el interceptor), SeguridadConfig (BCrypt)
 ```
+
+Todo está en el paquete `ar.edu.pp1.pedidos`, debajo de `PedidosApplication`.
 
 Los DTO traducen entre los nombres de la base y los que ya usaba el front:
 
@@ -38,6 +43,8 @@ Los DTO traducen entre los nombres de la base y los que ya usaba el front:
 | `usuario.correo` | `email` |
 | rol `ADMINISTRADOR` | rol `ADMIN` |
 | `menu_plato.id_menu_plato` | `plato.id` (como texto) |
+| `plato.nombre` | `plato.nombre` / `item.nombre` (misma clave que el modelo) |
+| `menu_plato.stock_disponible` | `plato.stock` |
 | `menu_dia.fecha` | `plato.dia` (`lunes`…`sabado`) |
 | filas de `asistencia` por fecha | `{ dias: ['lunes', ...] }` |
 | `dia_no_laborable` | feriados |
@@ -57,6 +64,8 @@ Todos menos `/api/auth/*` requieren `Authorization: Bearer <token>`.
 | GET | `/api/usuarios` | — | `usuario[]` | ADMIN |
 | PATCH | `/api/usuarios/{id}/rol` | `{ rol }` | `usuario` | ADMIN |
 | PATCH | `/api/usuarios/{id}/estado` | `{ activo }` | `usuario` | ADMIN |
+| GET | `/api/platos` | — | `Plato[]` (catálogo, entidad tal cual) | todos |
+| GET | `/api/platos/{id}` | — | `Plato` o 404 | todos |
 | GET | `/api/asistencia` | — | `{ dias }` | todos |
 | PUT | `/api/asistencia` | `{ dias }` | `{ dias }` | todos |
 | GET | `/api/menu?publicado=true` | — | `plato[]` | todos |

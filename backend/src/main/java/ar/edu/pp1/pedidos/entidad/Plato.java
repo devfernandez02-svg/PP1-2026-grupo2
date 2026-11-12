@@ -7,6 +7,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.Table;
 
+/** Catálogo de platos: un mismo plato puede ofrecerse en varios días (ver MenuPlato, que tiene el día y el stock). */
 @Entity
 @Table(name = "plato")
 public class Plato {
@@ -27,12 +28,6 @@ public class Plato {
     @Column(nullable = false, length = 60)
     private String categoria;
 
-    @Column(nullable = false, length = 20)
-    private String dia;
-
-    @Column(nullable = false)
-    private Integer stock;
-
     public Plato() {
     }
 
@@ -50,10 +45,4 @@ public class Plato {
 
     public String getCategoria() { return categoria; }
     public void setCategoria(String categoria) { this.categoria = categoria; }
-
-    public String getDia() { return dia; }
-    public void setDia(String dia) { this.dia = dia; }
-
-    public Integer getStock() { return stock; }
-    public void setStock(Integer stock) { this.stock = stock; }
 }

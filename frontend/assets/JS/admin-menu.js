@@ -221,7 +221,7 @@ function motivoFeriado(dia) {
 // Huella del menú del servidor: si cambia, el borrador quedó desactualizado.
 function firmaDe(lista) {
   return JSON.stringify(lista
-    .map(p => [String(p.id), p.dia, p.titulo, p.descripcion, p.stock, p.imagen, p.publicado])
+    .map(p => [String(p.id), p.dia, p.nombre, p.descripcion, p.stock, p.imagen, p.publicado])
     .sort((a, b) => a[0].localeCompare(b[0])));
 }
 
@@ -335,15 +335,15 @@ function textoStock(plato) {
 function crearTarjeta(plato) {
   return `
     <article class="dish-card" data-id="${esc(plato.id)}">
-      <h3 class="card-title">${esc(plato.titulo)}</h3>
+      <h3 class="card-title">${esc(plato.nombre)}</h3>
       <div class="card-img-wrap">
         <span class="card-badge">${esc(textoStock(plato))}</span>
-        <img src="${esc(Utils.urlImagen(plato.imagen))}" alt="${esc(plato.alt || plato.titulo)}" class="card-img" />
+        <img src="${esc(Utils.urlImagen(plato.imagen))}" alt="${esc(plato.alt || plato.nombre)}" class="card-img" />
       </div>
       <p class="card-desc">${esc(plato.descripcion)}</p>
       <div class="card-acciones">
-        <button type="button" class="icon-circle-btn card-btn-edit" aria-label="Editar ${esc(plato.titulo)}">${ICONO_EDITAR}</button>
-        <button type="button" class="icon-circle-btn card-btn-remove" aria-label="Quitar ${esc(plato.titulo)}">${ICONO_X}</button>
+        <button type="button" class="icon-circle-btn card-btn-edit" aria-label="Editar ${esc(plato.nombre)}">${ICONO_EDITAR}</button>
+        <button type="button" class="icon-circle-btn card-btn-remove" aria-label="Quitar ${esc(plato.nombre)}">${ICONO_X}</button>
       </div>
     </article>`;
 }
@@ -445,7 +445,7 @@ function estadoModal() {
   return {
     dia: diaEnEdicion,
     platoId: platoEnEdicion ? platoEnEdicion.id : null,
-    titulo: inputNombre.value,
+    nombre: inputNombre.value,
     descripcion: inputDescripcion.value,
     stock: inputStock.value,
     imagen: imagenElegida
@@ -633,7 +633,7 @@ async function borrarDia(dia) {
 
   // CU Eliminar menú: se avisa si hay pedidos confirmados
   const mensaje = conPedidos.length > 0
-    ? `El ${nombre} tiene platos con pedidos confirmados (${conPedidos.map(p => p.titulo).join(', ')}). ¿Borrar el día igual?`
+    ? `El ${nombre} tiene platos con pedidos confirmados (${conPedidos.map(p => p.nombre).join(', ')}). ¿Borrar el día igual?`
     : `¿Borrar el ${nombre} ${Utils.formatearCorta(fechaDe(dia))} y sus ${platosDelDia.length} plato(s) del menú?`;
 
   const acepta = await UI.confirmar(mensaje, { aceptar: 'Borrar día', peligro: true });
@@ -653,8 +653,8 @@ async function quitarPlato(id) {
   if (!plato) return;
 
   const mensaje = platosComprometidos.has(id)
-    ? `"${plato.titulo}" tiene pedidos confirmados. ¿Quitarlo del menú igual?`
-    : `¿Quitar "${plato.titulo}" del menú?`;
+    ? `"${plato.nombre}" tiene pedidos confirmados. ¿Quitarlo del menú igual?`
+    : `¿Quitar "${plato.nombre}" del menú?`;
 
   const acepta = await UI.confirmar(mensaje, { aceptar: 'Quitar', peligro: true });
   if (!acepta) return;
@@ -679,7 +679,7 @@ function abrirModalPlato(dia, plato = null, valores = null) {
     `${plato ? 'Editar plato' : 'Agregar plato'} · ${NOMBRES_DIA[dia]} ${Utils.formatearCorta(fechaDe(dia))}`;
   document.querySelector('#btn-guardar-plato').textContent = plato ? 'Guardar cambios' : 'Agregar plato';
 
-  inputNombre.value = valores ? valores.titulo : (plato ? plato.titulo : '');
+  inputNombre.value = valores ? valores.nombre : (plato ? plato.nombre : '');
   inputDescripcion.value = valores ? valores.descripcion : (plato ? plato.descripcion : '');
   inputStock.value = valores ? valores.stock : (plato && typeof plato.stock === 'number' ? plato.stock : 20);
   inputImagen.value = '';
@@ -704,7 +704,7 @@ function validarPlato() {
   const repetido = platos.some(p =>
     p.dia === diaEnEdicion &&
     p !== platoEnEdicion &&
-    p.titulo.toLowerCase() === titulo.toLowerCase());
+    p.nombre.toLowerCase() === titulo.toLowerCase());
   if (repetido) return `Ya hay un plato llamado "${titulo}" ese día.`;
 
   return null;
@@ -720,7 +720,7 @@ function guardarPlato(evento) {
   }
 
   const datos = {
-    titulo: inputNombre.value.trim(),
+    nombre: inputNombre.value.trim(),
     descripcion: inputDescripcion.value.trim(),
     alt: inputNombre.value.trim(),
     stock: Number(inputStock.value),

@@ -27,7 +27,7 @@ let pedidoActual = null;
 function crearDia(item) {
   const nombre = NOMBRES_DIA[item.dia];
   const imagen = item.imagen
-    ? `<img src="${esc(Utils.urlImagen(item.imagen))}" alt="${esc(item.alt || item.titulo)}">`
+    ? `<img src="${esc(Utils.urlImagen(item.imagen))}" alt="${esc(item.alt || item.nombre)}">`
     : '';
   const descripcion = esc(item.descripcion);
 
@@ -35,7 +35,7 @@ function crearDia(item) {
       <article class="Dia" data-dia="${item.dia}">
         <h3>${nombre} ${Utils.formatearCorta(item.fecha)}</h3>
         <div class="pedido">
-          <h4>${esc(item.titulo)}</h4>
+          <h4>${esc(item.nombre)}</h4>
           ${imagen}
           <p>${descripcion}</p>
           <button class="mod" type="button">Modificar</button>
