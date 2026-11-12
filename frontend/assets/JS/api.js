@@ -481,6 +481,17 @@
     marcarTodasLeidas: () => http('PATCH', '/notificaciones/leidas')
   };
 
+  /* ── Ventana de pedidos (se repite cada semana) ── */
+  const Ventana = {
+    // GET /api/ventana -> { configurada, diaApertura, horaApertura, diaCierre, horaCierre,
+    //                       abierta, apertura, cierre }
+    // Sin ventana: configurada=false y abierta=true (no hay restricción).
+    obtener: () => http('GET', '/ventana'),
+
+    // PUT /api/ventana  { diaApertura, horaApertura: 'HH:mm', diaCierre, horaCierre: 'HH:mm' }   (ADMIN)
+    guardar: (ventana) => http('PUT', '/ventana', ventana)
+  };
+
   /* ══════════════════════════════════════════════
      EXPORTACIÓN
      ══════════════════════════════════════════════ */
@@ -496,6 +507,7 @@
     Pedidos,
     Consolidado,
     Feriados,
-    Notificaciones
+    Notificaciones,
+    Ventana
   };
 })();

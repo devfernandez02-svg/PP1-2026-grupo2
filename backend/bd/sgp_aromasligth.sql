@@ -134,6 +134,26 @@ CREATE TABLE notificacion (
     REFERENCES usuario (id_usuario)
 ) ENGINE = InnoDB;
 
+-- VentanaPedido: cuándo se pueden hacer pedidos. Se repite todas las semanas
+-- (ej.: abre el lunes 08:00 y cierra el jueves 18:00) y la controla el
+-- administrador (Pantalla 14). Una sola fila; sin filas no hay restricción.
+-- apertura_notificada / recordatorio_notificado: fecha y hora de la última
+-- apertura y del último cierre ya avisados, para no repetir notificaciones.
+CREATE TABLE ventana_pedido (
+  id_ventana_pedido        BIGINT      NOT NULL AUTO_INCREMENT,
+  dia_apertura             VARCHAR(10) NOT NULL,
+  hora_apertura            TIME        NOT NULL,
+  dia_cierre               VARCHAR(10) NOT NULL,
+  hora_cierre              TIME        NOT NULL,
+  apertura_notificada      DATETIME,
+  recordatorio_notificado  DATETIME,
+  PRIMARY KEY (id_ventana_pedido),
+  CONSTRAINT ck_ventana_dia_apertura CHECK (dia_apertura IN
+    ('lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado', 'domingo')),
+  CONSTRAINT ck_ventana_dia_cierre CHECK (dia_cierre IN
+    ('lunes', 'martes', 'miercoles', 'jueves', 'viernes', 'sabado', 'domingo'))
+) ENGINE = InnoDB;
+
 -- ---------------------------------------------------------------------
 -- DATOS DE PRUEBA — la historia
 --   Laura (Administradora) publicó el menú de lunes a jueves de la semana
@@ -231,6 +251,7 @@ SELECT COUNT(*) FROM menu_plato;        -- 14
 SELECT COUNT(*) FROM pedido;            -- 4
 SELECT COUNT(*) FROM pedido_dia;        -- 12
 SELECT COUNT(*) FROM notificacion;      -- 1
+SELECT COUNT(*) FROM ventana_pedido;    -- 0 (sin ventana: se puede pedir siempre)
 
 -- =====================================================================
 -- Cruces de ejemplo — los mismos de modelo-explicado-pedidos.md.

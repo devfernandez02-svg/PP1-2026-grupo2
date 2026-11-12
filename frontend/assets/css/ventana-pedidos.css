@@ -1,0 +1,169 @@
+/* ══════════════════════════════════════════════
+   VENTANA DE PEDIDOS (Pantalla 14)
+   Se apoya en style-generar-consolidado.css (header, fondo,
+   footer), igual que el panel del administrador.
+   Paleta: azul #071b55 · verde #2e962e · rojo #c91c1c · dorado #D4A843
+   ══════════════════════════════════════════════ */
+
+.contenedor{
+max-width:760px;
+}
+
+/* ── Estado actual ── */
+.estado-ventana{
+display:flex;
+align-items:center;
+gap:16px;
+padding:20px 24px;
+margin-bottom:24px;
+background:white;
+color:#1C1C1C;
+border-radius:12px;
+}
+
+.estado-ventana__chip{
+flex-shrink:0;
+padding:8px 16px;
+border-radius:999px;
+background:#6b7280;
+color:white;
+font-weight:bold;
+font-size:15px;
+}
+
+.estado-ventana__chip--abierta{ background:#2e962e; }
+.estado-ventana__chip--cerrada{ background:#c91c1c; }
+.estado-ventana__chip--sin{ background:#6b7280; }
+
+.estado-ventana__texto{
+font-size:17px;
+line-height:1.45;
+}
+
+/* ── Formulario ── */
+.form-ventana{
+display:grid;
+grid-template-columns:1fr 1fr;
+gap:20px;
+padding:24px;
+margin-bottom:24px;
+background:white;
+color:#1C1C1C;
+border-radius:12px;
+}
+
+.tramo{
+display:flex;
+flex-direction:column;
+gap:8px;
+padding:18px;
+border:1px solid #d8dbe2;
+border-radius:10px;
+}
+
+.tramo legend{
+padding:0 6px;
+font-size:18px;
+font-weight:bold;
+color:#071b55;
+}
+
+.tramo label{
+font-size:15px;
+font-weight:bold;
+color:#444;
+}
+
+.tramo select,
+.tramo input{
+height:44px;
+padding:0 12px;
+border:1px solid #b9bec9;
+border-radius:8px;
+background:white;
+color:#1C1C1C;
+font-size:16px;
+font-family:inherit;
+}
+
+.tramo select:focus,
+.tramo input:focus{
+outline:2px solid #D4A843;
+outline-offset:1px;
+}
+
+.form-ventana__error{
+grid-column:1 / -1;
+padding:12px 14px;
+border-radius:8px;
+background:#fdecee;
+color:#c91c1c;
+font-weight:bold;
+font-size:15px;
+}
+
+.form-ventana__error[hidden]{
+display:none;
+}
+
+.form-ventana__guardar{
+grid-column:1 / -1;
+justify-self:end;
+padding:14px 30px;
+border:none;
+border-radius:8px;
+background:#071b55;
+color:white;
+font-weight:bold;
+font-size:16px;
+cursor:pointer;
+transition:transform .15s ease, opacity .2s ease;
+}
+
+.form-ventana__guardar:hover,
+.form-ventana__guardar:focus-visible{
+transform:translateY(-2px);
+outline:2px solid #D4A843;
+outline-offset:2px;
+}
+
+.form-ventana__guardar:disabled{
+opacity:.6;
+cursor:wait;
+}
+
+/* ── Cómo funciona ── */
+.ayuda-ventana{
+padding:22px 24px;
+background:rgba(255,255,255,.08);
+border-left:6px solid #D4A843;
+border-radius:12px;
+}
+
+.ayuda-ventana h2{
+font-size:20px;
+margin-bottom:10px;
+}
+
+.ayuda-ventana ul{
+padding-left:20px;
+display:flex;
+flex-direction:column;
+gap:8px;
+font-size:16px;
+line-height:1.45;
+}
+
+/* ── Responsive ── */
+@media (max-width:600px){
+.form-ventana{
+grid-template-columns:1fr;
+}
+.form-ventana__guardar{
+justify-self:stretch;
+}
+.estado-ventana{
+flex-direction:column;
+align-items:flex-start;
+}
+}

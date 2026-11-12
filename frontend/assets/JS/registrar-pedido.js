@@ -163,6 +163,36 @@ function mostrarCargando() {
   contenedor.innerHTML = '<p class="mensaje-vacio">Cargando platos...</p>';
 }
 
+/* ══════════════════════════════════════════════
+   VENTANA DE PEDIDOS (GET /api/ventana)
+   Abierta: avisa hasta cuándo se puede pedir.
+   Cerrada: avisa cuándo vuelve a abrir y desactiva "Guardar pedido"
+   (el backend igual rechaza cualquier cambio con la ventana cerrada).
+   ══════════════════════════════════════════════ */
+// "2026-11-19T18:00:00" -> "jueves 19/11 a las 18:00"
+function momentoVentana(iso) {
+  const [fecha, hora] = iso.split('T');
+  const [anio, mes, dia] = fecha.split('-').map(Number);
+  const nombre = ['domingo', 'lunes', 'martes', 'miércoles', 'jueves', 'viernes', 'sábado'][new Date(anio, mes - 1, dia).getDay()];
+  return `${nombre} ${String(dia).padStart(2, '0')}/${String(mes).padStart(2, '0')} a las ${hora.slice(0, 5)}`;
+}
+
+function mostrarVentana(ventana) {
+  const aviso = document.querySelector('#aviso-ventana');
+  const botonGuardar = document.querySelector('#btn-guardar');
+  if (!ventana || !ventana.configurada) {
+    aviso.hidden = true;
+    return;
+  }
+  aviso.hidden = false;
+  aviso.classList.toggle('aviso-ventana--abierta', ventana.abierta);
+  aviso.classList.toggle('aviso-ventana--cerrada', !ventana.abierta);
+  aviso.textContent = ventana.abierta
+    ? `Podés hacer o cambiar tu pedido hasta el ${momentoVentana(ventana.cierre)}.`
+    : `La ventana de pedidos está cerrada. Vuelve a abrir el ${momentoVentana(ventana.apertura)}.`;
+  botonGuardar.disabled = !ventana.abierta;
+}
+
 async function cargarPlatos() {
   // Sin días recibidos no hay nada que mostrar: se avisa y se corta.
   if (DIAS_RECIBIDOS.length === 0) {
@@ -177,13 +207,15 @@ async function cargarPlatos() {
   mostrarCargando();
 
   try {
-    const [platos, feriados, pedidoExistente] = await Promise.all([
+    const [platos, feriados, pedidoExistente, ventana] = await Promise.all([
       Api.Menu.listarPublicado(),
       Api.Feriados.listar(),
-      ID_PEDIDO ? Api.Pedidos.obtener(ID_PEDIDO).catch(() => null) : null
+      ID_PEDIDO ? Api.Pedidos.obtener(ID_PEDIDO).catch(() => null) : null,
+      Api.Ventana.obtener().catch(() => null) // si falla, el backend igual valida al guardar
     ]);
 
     if (pedidoExistente) FECHAS_SEMANA = semanaDesdeLunes(pedidoExistente.semana);
+    mostrarVentana(ventana);
 
     // Sin menú publicado: mensaje informativo (CU Consultar menú, excepción del paso 3)
     if (platos.length === 0) {

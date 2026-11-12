@@ -599,3 +599,36 @@ a {
   }
 }
 /*Se ajusta la tarjeta a la resolucion a la del celular */
+
+/* ══════════════════════════════════════════════
+   VENTANA DE PEDIDOS: aviso arriba del menú
+   ══════════════════════════════════════════════ */
+.aviso-ventana {
+  margin: 0 0 1.5rem;
+  padding: 0.9rem 1.2rem;
+  border-radius: 10px;
+  border-left: 5px solid #D4A843;
+  background: #fdf8ec;
+  color: #1C1C1C;
+  font-family: 'Inter', sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  text-align: center;
+}
+
+.aviso-ventana[hidden] {
+  display: none;
+}
+
+.aviso-ventana--cerrada {
+  border-left-color: #C0182A;
+  background: #fdecee;
+  color: #C0182A;
+}
+
+/* "Guardar pedido" desactivado mientras la ventana está cerrada */
+.btn-confirm:disabled {
+  background: #9a9a9a;
+  box-shadow: none;
+  cursor: not-allowed;
+}

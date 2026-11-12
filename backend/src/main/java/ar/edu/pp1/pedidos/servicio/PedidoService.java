@@ -35,16 +35,18 @@ public class PedidoService {
     private final DiaNoLaborableRepository feriados;
     private final UsuarioRepository usuarios;
     private final NotificacionService notificaciones;
+    private final VentanaService ventana;
 
     public PedidoService(PedidoRepository pedidos, PedidoDiaRepository pedidoDias, MenuPlatoRepository menuPlatos,
                          DiaNoLaborableRepository feriados, UsuarioRepository usuarios,
-                         NotificacionService notificaciones) {
+                         NotificacionService notificaciones, VentanaService ventana) {
         this.pedidos = pedidos;
         this.pedidoDias = pedidoDias;
         this.menuPlatos = menuPlatos;
         this.feriados = feriados;
         this.usuarios = usuarios;
         this.notificaciones = notificaciones;
+        this.ventana = ventana;
     }
 
     @Transactional(readOnly = true)
@@ -62,6 +64,7 @@ public class PedidoService {
 
     @Transactional
     public PedidoDTO crear(Long usuarioId, PedidoRequest req) {
+        ventana.validarAbierta();
         List<MenuPlato> elegidos = resolverItems(req.items(), Map.of());
         validarSemanaLibre(usuarioId, elegidos, SIN_PEDIDO);
 
@@ -73,6 +76,7 @@ public class PedidoService {
     /** Reemplaza los platos del pedido. Conserva los comentarios de los días que siguen y vuelve a BORRADOR. */
     @Transactional
     public PedidoDTO modificar(Long usuarioId, Long id, PedidoRequest req) {
+        ventana.validarAbierta();
         Pedido pedido = buscarPropio(usuarioId, id);
         validarEditable(pedido);
 
@@ -106,6 +110,7 @@ public class PedidoService {
      */
     @Transactional
     public PedidoDTO confirmar(Long usuarioId, Long id, ConfirmarRequest req) {
+        ventana.validarAbierta();
         Pedido pedido = buscarPropio(usuarioId, id);
         validarEditable(pedido);
         Map<String, String> comentarios = req == null || req.comentarios() == null ? Map.of() : req.comentarios();
@@ -157,6 +162,7 @@ public class PedidoService {
     /** Baja lógica (CANCELADO): se conserva el historial y el estado ya existe en la base. */
     @Transactional
     public void cancelar(Long usuarioId, Long id) {
+        ventana.validarAbierta();
         Pedido pedido = buscarPropio(usuarioId, id);
         validarEditable(pedido);
         if (pedido.getEstado() == EstadoPedido.CONFIRMADO) devolverStock(pedido);

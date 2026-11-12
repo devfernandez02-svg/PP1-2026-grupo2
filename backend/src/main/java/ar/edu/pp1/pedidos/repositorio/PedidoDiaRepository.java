@@ -49,4 +49,14 @@ public interface PedidoDiaRepository extends JpaRepository<PedidoDia, Long> {
                                      @Param("hasta") LocalDate hasta,
                                      @Param("excluirPedidoId") Long excluirPedidoId,
                                      @Param("cancelado") EstadoPedido cancelado);
+
+    // Recordatorio de cierre: quiénes ya tienen un pedido en ese estado para la semana.
+    @Query("""
+            select distinct pd.pedido.usuario.id from PedidoDia pd
+            where pd.pedido.estado = :estado
+              and pd.fechaEntrega between :desde and :hasta
+            """)
+    List<Long> usuariosConPedidoEnSemana(@Param("desde") LocalDate desde,
+                                         @Param("hasta") LocalDate hasta,
+                                         @Param("estado") EstadoPedido estado);
 }

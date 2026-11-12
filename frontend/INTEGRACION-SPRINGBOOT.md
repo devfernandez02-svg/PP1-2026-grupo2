@@ -86,6 +86,8 @@ Todos menos `/api/auth/*` requieren `Authorization: Bearer <token>`.
 | GET | `/api/notificaciones` | — | `{ noLeidas, notificaciones: [{ id, asunto, mensaje, fechaEnvio, leida }] }` (las 30 más nuevas) | todos (las propias) |
 | PATCH | `/api/notificaciones/{id}/leida` | — | 204 | dueño |
 | PATCH | `/api/notificaciones/leidas` | — | 204 (todas las propias) | todos |
+| GET | `/api/ventana` | — | `{ configurada, diaApertura, horaApertura, diaCierre, horaCierre, abierta, apertura, cierre }` | todos |
+| PUT | `/api/ventana` | `{ diaApertura, horaApertura: 'HH:mm', diaCierre, horaCierre: 'HH:mm' }` | igual que GET | ADMIN |
 
 `/api/menu` y `/api/menu/*` aceptan `?semana=AAAA-MM-DD`; sin ese parámetro usan la
 semana de pedido (el próximo lunes a sábado).
@@ -102,6 +104,16 @@ semana de pedido (el próximo lunes a sábado).
   Cuando un pedido pasa a **CONFIRMADO**, cada administrador activo recibe "Nuevo pedido confirmado"
   con el empleado, la semana y los platos. Guardar un borrador o volver a confirmar solo para cambiar
   comentarios no avisa.
+- Ventana de pedidos (tabla `ventana_pedido`, Pantalla 14 para el admin): un día y hora de apertura y otro
+  de cierre que se repiten todas las semanas, dentro de la misma semana (de lunes a domingo).
+  Sin ventana configurada no hay restricción. Con la ventana cerrada no se puede crear, modificar,
+  confirmar ni cancelar pedidos (409). Cada minuto (`app.ventana-revision-ms`) el backend revisa:
+  - al abrir, avisa "Se abrió la ventana de pedidos" a todos los empleados activos;
+  - 1 hora antes del cierre, avisa "Falta 1 hora para el cierre de pedidos" solo a los empleados activos
+    que no tienen un pedido **CONFIRMADO** para la semana de pedido.
+  Cada aviso sale una vez por apertura / cierre (lo registran `apertura_notificada` y
+  `recordatorio_notificado`); si el servidor estaba apagado, avisa al arrancar mientras siga abierta.
+  La Pantalla 3 muestra hasta cuándo se puede pedir y, si está cerrada, desactiva "Guardar pedido".
 
 ## 5. Errores
 

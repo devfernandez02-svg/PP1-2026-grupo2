@@ -125,6 +125,11 @@ background:#6b7280;
 .acceso--azul svg{ color:#071b55; }
 .acceso--azul .acceso__ir{ background:#071b55; }
 
+/* Dorado de la marca (#D4A843), un tono más oscuro para que el texto blanco se lea */
+.acceso--dorado{ border-left-color:#D4A843; }
+.acceso--dorado svg{ color:#a77f1f; }
+.acceso--dorado .acceso__ir{ background:#a77f1f; }
+
 /* ── Responsive ── */
 @media (max-width:850px){
 .resumen-rapido{
