@@ -25,12 +25,16 @@ CREATE TABLE usuario (
 ) ENGINE = InnoDB;
 
 -- Plato: el catálogo de platos. No depende de ninguna tabla.
+-- Cada plato está asociado a un solo día (dia). Para ofrecer el mismo plato
+-- otro día se crea una fila nueva, cambiando únicamente el día asociado.
 CREATE TABLE plato (
   id_plato     BIGINT       NOT NULL AUTO_INCREMENT,
   nombre       VARCHAR(120) NOT NULL,
   descripcion  VARCHAR(300),
   imagen       VARCHAR(255),
   categoria    VARCHAR(60)  NOT NULL,
+  dia          VARCHAR(20)  NOT NULL,
+  stock        INT          NOT NULL,
   PRIMARY KEY (id_plato)
 ) ENGINE = InnoDB;
 
@@ -150,13 +154,21 @@ INSERT INTO usuario (id_usuario, nombre, apellido, correo, contrasena, telefono,
   (4, 'Diego',    'Romero',    'diego.romero@empresa.com.ar',     'cambiar123', '11 6234-7788', 'EMPLEADO',      TRUE),
   (5, 'Carolina', 'Benítez',   'carolina.benitez@empresa.com.ar', 'cambiar123', '11 3345-9012', 'EMPLEADO',      TRUE);
 
-INSERT INTO plato (id_plato, nombre, descripcion, imagen, categoria) VALUES
-  (1, 'Milanesa con puré',        'Clásica, con guarnición',           'assets/img/milanesa.jpg', 'clásico'),
-  (2, 'Tarta de verdura',         'Masa casera, acelga y queso',       'assets/img/tarta.jpg',    'vegetariano'),
-  (3, 'Ensalada César',           'Con pollo grillado y croutons',     'assets/img/ensalada.jpg', 'liviano'),
-  (4, 'Pollo al horno con papas', 'Cuarto de pollo con papas doradas', 'assets/img/pollo.jpg',    'clásico'),
-  (5, 'Ñoquis con salsa fileto',  'Ñoquis de papa caseros',            'assets/img/noquis.jpg',   'pastas'),
-  (6, 'Wok de vegetales',         'Vegetales salteados con arroz',     'assets/img/wok.jpg',      'vegetariano');
+-- Un plato por día: los que se repiten en los menús de la semana del 26/10
+-- (menu_plato) tienen una fila por cada día, con el stock de ese día.
+INSERT INTO plato (id_plato, nombre, descripcion, imagen, categoria, dia, stock) VALUES
+  ( 1, 'Milanesa con puré',        'Clásica, con guarnición',           'assets/img/milanesa.jpg', 'clásico',     'lunes',     20),
+  ( 2, 'Tarta de verdura',         'Masa casera, acelga y queso',       'assets/img/tarta.jpg',    'vegetariano', 'lunes',     15),
+  ( 3, 'Ensalada César',           'Con pollo grillado y croutons',     'assets/img/ensalada.jpg', 'liviano',     'lunes',     10),
+  ( 4, 'Pollo al horno con papas', 'Cuarto de pollo con papas doradas', 'assets/img/pollo.jpg',    'clásico',     'martes',    20),
+  ( 5, 'Ñoquis con salsa fileto',  'Ñoquis de papa caseros',            'assets/img/noquis.jpg',   'pastas',      'martes',    15),
+  ( 6, 'Wok de vegetales',         'Vegetales salteados con arroz',     'assets/img/wok.jpg',      'vegetariano', 'martes',    10),
+  ( 7, 'Milanesa con puré',        'Clásica, con guarnición',           'assets/img/milanesa.jpg', 'clásico',     'miercoles', 20),
+  ( 8, 'Wok de vegetales',         'Vegetales salteados con arroz',     'assets/img/wok.jpg',      'vegetariano', 'miercoles', 12),
+  ( 9, 'Ensalada César',           'Con pollo grillado y croutons',     'assets/img/ensalada.jpg', 'liviano',     'miercoles', 10),
+  (10, 'Ñoquis con salsa fileto',  'Ñoquis de papa caseros',            'assets/img/noquis.jpg',   'pastas',      'jueves',    20),
+  (11, 'Tarta de verdura',         'Masa casera, acelga y queso',       'assets/img/tarta.jpg',    'vegetariano', 'jueves',    15),
+  (12, 'Pollo al horno con papas', 'Cuarto de pollo con papas doradas', 'assets/img/pollo.jpg',    'clásico',     'jueves',    12);
 
 INSERT INTO dia_no_laborable (id_dia_no_laborable, fecha, motivo) VALUES
   (1, '2026-10-30', 'Cierre por inventario'),
