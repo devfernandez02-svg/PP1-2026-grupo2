@@ -469,6 +469,18 @@
     eliminar: (fecha) => http('DELETE', `/feriados/${fecha}`)
   };
 
+  /* ── Notificaciones (campana del encabezado, ver sesion.js) ── */
+  const Notificaciones = {
+    // GET /api/notificaciones -> { noLeidas, notificaciones: [{ id, asunto, mensaje, fechaEnvio, leida }] }
+    bandeja: () => http('GET', '/notificaciones'),
+
+    // PATCH /api/notificaciones/{id}/leida -> 204
+    marcarLeida: (id) => http('PATCH', `/notificaciones/${encodeURIComponent(id)}/leida`),
+
+    // PATCH /api/notificaciones/leidas -> 204   (todas las del usuario)
+    marcarTodasLeidas: () => http('PATCH', '/notificaciones/leidas')
+  };
+
   /* ══════════════════════════════════════════════
      EXPORTACIÓN
      ══════════════════════════════════════════════ */
@@ -483,6 +495,7 @@
     Menu,
     Pedidos,
     Consolidado,
-    Feriados
+    Feriados,
+    Notificaciones
   };
 })();

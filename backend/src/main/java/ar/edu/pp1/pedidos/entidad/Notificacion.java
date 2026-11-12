@@ -4,7 +4,7 @@ import jakarta.persistence.*;
 
 import java.time.LocalDateTime;
 
-/** Se usa para dejar registro de cada consolidado enviado al proveedor. */
+/** Aviso para un usuario: lo ve en la campana del encabezado (ver NotificacionService). */
 @Entity
 @Table(name = "notificacion")
 public class Notificacion {
@@ -28,6 +28,9 @@ public class Notificacion {
     @Column(columnDefinition = "TEXT")
     private String mensaje;
 
+    @Column(nullable = false)
+    private boolean leida;
+
     protected Notificacion() { }
 
     public Notificacion(Usuario usuario, LocalDateTime fechaEnvio, String asunto, String mensaje) {
@@ -42,4 +45,6 @@ public class Notificacion {
     public LocalDateTime getFechaEnvio() { return fechaEnvio; }
     public String getAsunto() { return asunto; }
     public String getMensaje() { return mensaje; }
+    public boolean isLeida() { return leida; }
+    public void setLeida(boolean leida) { this.leida = leida; }
 }

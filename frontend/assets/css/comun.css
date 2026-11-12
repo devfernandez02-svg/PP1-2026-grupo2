@@ -229,3 +229,148 @@
     transition: none;
   }
 }
+
+/* ══════════════════════════════════════════════
+   CAMPANA DE NOTIFICACIONES (la arma sesion.js)
+   ══════════════════════════════════════════════ */
+.nav-sesion__derecha {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.campana {
+  position: relative;
+}
+
+.campana__btn {
+  position: relative;
+  width: 42px;
+  padding: 0;
+  justify-content: center;
+}
+
+.campana__contador {
+  position: absolute;
+  top: -4px;
+  right: -4px;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 5px;
+  border-radius: 999px;
+  background: #C0182A;
+  color: #ffffff;
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 20px;
+  text-align: center;
+  box-shadow: 0 0 0 2px #ffffff;
+}
+
+.campana__contador[hidden] {
+  display: none;
+}
+
+.campana__panel {
+  pointer-events: auto;
+  position: absolute;
+  top: 52px;
+  right: 0;
+  width: min(360px, calc(100vw - 32px));
+  max-height: min(440px, 70vh);
+  display: flex;
+  flex-direction: column;
+  border-radius: 12px;
+  background: #ffffff;
+  color: #1C1C1C;
+  font-family: 'Inter', 'Segoe UI', Arial, sans-serif;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+  overflow: hidden;
+}
+
+.campana__panel[hidden] {
+  display: none;
+}
+
+.campana__cabecera {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 14px 16px;
+  border-bottom: 1px solid #eeeeee;
+  font-size: 0.95rem;
+}
+
+.campana__todas {
+  width: auto;
+  margin: 0;
+  padding: 4px 0;
+  border: none;
+  background: none;
+  color: #C0182A;
+  font-family: inherit;
+  font-size: 0.8rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.campana__todas[hidden] {
+  display: none;
+}
+
+.campana__todas:hover,
+.campana__todas:focus-visible {
+  text-decoration: underline;
+  outline: none;
+}
+
+.campana__lista {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  overflow-y: auto;
+}
+
+.campana__item,
+.campana__vacia {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 12px 16px;
+  border-bottom: 1px solid #f2f2f2;
+  font-size: 0.85rem;
+  line-height: 1.4;
+  text-align: left;
+}
+
+.campana__vacia {
+  color: #5A5A5A;
+  text-align: center;
+}
+
+.campana__item--nueva {
+  border-left: 4px solid #D4A843;
+  background: #fdf8ec;
+  cursor: pointer;
+}
+
+.campana__item--nueva:hover,
+.campana__item--nueva:focus-visible {
+  background: #f9efd6;
+  outline: none;
+}
+
+.campana__asunto {
+  font-weight: 600;
+}
+
+.campana__mensaje {
+  color: #3a3a3a;
+  white-space: pre-line;
+}
+
+.campana__fecha {
+  color: #7a7a7a;
+  font-size: 0.75rem;
+}

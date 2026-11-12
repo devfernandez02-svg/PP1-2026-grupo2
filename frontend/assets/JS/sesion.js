@@ -228,6 +228,135 @@
   }
 
   /* ══════════════════════════════════════════════
+     CAMPANA DE NOTIFICACIONES
+     Se agrega sola en las pantallas con sesión, al lado de "Cerrar sesión".
+     Muestra el contador de no leídas y las últimas notificaciones
+     (GET /api/notificaciones). Se actualiza cada minuto.
+     Estilos en assets/css/comun.css
+     ══════════════════════════════════════════════ */
+  const REFRESCO_CAMPANA_MS = 60 * 1000;
+
+  function escapar(texto) {
+    const reemplazos = { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' };
+    return String(texto ?? '').replace(/[&<>"']/g, c => reemplazos[c]);
+  }
+
+  // "2026-11-16T09:05:00" -> "16/11 09:05"
+  function fechaCorta(iso) {
+    const [fecha, hora = ''] = String(iso).split('T');
+    const [, mes, dia] = fecha.split('-');
+    return `${dia}/${mes} ${hora.slice(0, 5)}`;
+  }
+
+  function iniciarCampana() {
+    const salir = document.querySelector('.nav-sesion__btn--salir');
+    if (!salir) return;
+
+    // Contenedor a la derecha: campana + cerrar sesión
+    const derecha = document.createElement('div');
+    derecha.className = 'nav-sesion__derecha';
+    salir.replaceWith(derecha);
+
+    const campana = document.createElement('div');
+    campana.className = 'campana';
+    campana.innerHTML = `
+      <button type="button" class="nav-sesion__btn campana__btn" aria-haspopup="true" aria-expanded="false"
+              aria-label="Notificaciones">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <span class="campana__contador" hidden></span>
+      </button>
+      <div class="campana__panel" hidden>
+        <div class="campana__cabecera">
+          <strong>Notificaciones</strong>
+          <button type="button" class="campana__todas">Marcar todas como leídas</button>
+        </div>
+        <ul class="campana__lista"></ul>
+      </div>
+    `;
+    derecha.append(campana, salir);
+
+    const boton = campana.querySelector('.campana__btn');
+    const contador = campana.querySelector('.campana__contador');
+    const panel = campana.querySelector('.campana__panel');
+    const lista = campana.querySelector('.campana__lista');
+    const botonTodas = campana.querySelector('.campana__todas');
+
+    function pintar({ noLeidas, notificaciones }) {
+      contador.hidden = noLeidas === 0;
+      contador.textContent = noLeidas > 99 ? '99+' : String(noLeidas);
+      boton.setAttribute('aria-label', `Notificaciones (${noLeidas} sin leer)`);
+      botonTodas.hidden = noLeidas === 0;
+
+      lista.innerHTML = notificaciones.length === 0
+        ? '<li class="campana__vacia">No tenés notificaciones.</li>'
+        : notificaciones.map(n => `
+          <li class="campana__item${n.leida ? '' : ' campana__item--nueva'}" data-id="${escapar(n.id)}"
+              tabindex="0" role="button" aria-label="${escapar(n.asunto)}${n.leida ? '' : ' (sin leer)'}">
+            <span class="campana__asunto">${escapar(n.asunto)}</span>
+            <span class="campana__mensaje">${escapar(n.mensaje)}</span>
+            <span class="campana__fecha">${escapar(fechaCorta(n.fechaEnvio))}</span>
+          </li>`).join('');
+    }
+
+    async function refrescar() {
+      try {
+        pintar(await Api.Notificaciones.bandeja());
+      } catch (error) {
+        console.warn('No se pudieron cargar las notificaciones:', error);
+      }
+    }
+
+    function abrir(abierto) {
+      panel.hidden = !abierto;
+      boton.setAttribute('aria-expanded', String(abierto));
+      if (abierto) refrescar();
+    }
+
+    async function marcar(item) {
+      if (!item || !item.classList.contains('campana__item--nueva')) return;
+      try {
+        await Api.Notificaciones.marcarLeida(item.dataset.id);
+        refrescar();
+      } catch (error) {
+        aviso(error.message, 'error');
+      }
+    }
+
+    boton.addEventListener('click', (evento) => {
+      evento.stopPropagation();
+      abrir(panel.hidden);
+    });
+    lista.addEventListener('click', (evento) => marcar(evento.target.closest('.campana__item')));
+    lista.addEventListener('keydown', (evento) => {
+      if (evento.key === 'Enter' || evento.key === ' ') {
+        evento.preventDefault();
+        marcar(evento.target.closest('.campana__item'));
+      }
+    });
+    botonTodas.addEventListener('click', async () => {
+      try {
+        await Api.Notificaciones.marcarTodasLeidas();
+        refrescar();
+      } catch (error) {
+        aviso(error.message, 'error');
+      }
+    });
+    // Clic afuera o Escape: se cierra el panel
+    document.addEventListener('click', (evento) => {
+      if (!panel.hidden && !campana.contains(evento.target)) abrir(false);
+    });
+    document.addEventListener('keydown', (evento) => {
+      if (evento.key === 'Escape' && !panel.hidden) {
+        abrir(false);
+        boton.focus();
+      }
+    });
+
+    refrescar();
+    setInterval(refrescar, REFRESCO_CAMPANA_MS);
+  }
+
+  /* ══════════════════════════════════════════════
      ARRANQUE
      ══════════════════════════════════════════════ */
   const atributoRoles = document.body.dataset.roles;
@@ -240,7 +369,10 @@
   let autorizado = true;
   if (esPantallaProtegida) {
     autorizado = proteger(rolesPermitidos);
-    if (autorizado) vigilarInactividad();
+    if (autorizado) {
+      vigilarInactividad();
+      iniciarCampana();
+    }
   }
 
   // Si el backend responde 401 (token vencido), se vuelve al login.

@@ -83,6 +83,9 @@ Todos menos `/api/auth/*` requieren `Authorization: Bearer <token>`.
 | GET | `/api/feriados` | — | `[{ fecha, motivo }]` | todos |
 | PUT | `/api/feriados/{fecha}` | `{ motivo }` | `{ fecha, motivo }` | ADMIN |
 | DELETE | `/api/feriados/{fecha}` | — | 204 | ADMIN |
+| GET | `/api/notificaciones` | — | `{ noLeidas, notificaciones: [{ id, asunto, mensaje, fechaEnvio, leida }] }` (las 30 más nuevas) | todos (las propias) |
+| PATCH | `/api/notificaciones/{id}/leida` | — | 204 | dueño |
+| PATCH | `/api/notificaciones/leidas` | — | 204 (todas las propias) | todos |
 
 `/api/menu` y `/api/menu/*` aceptan `?semana=AAAA-MM-DD`; sin ese parámetro usan la
 semana de pedido (el próximo lunes a sábado).
@@ -94,6 +97,11 @@ semana de pedido (el próximo lunes a sábado).
 - Un pedido vigente por empleado y por semana; solo para días futuros, con menú publicado y que no sean feriado.
 - No se puede marcar feriado un día que ya tiene pedidos confirmados; al marcarlo se despublica su menú.
 - El envío del consolidado queda registrado en la tabla `notificacion`.
+- Notificaciones (dentro del sistema, sin mails): cada fila de `notificacion` es un aviso para un usuario,
+  que lo ve en la campana del encabezado de las pantallas con sesión (`sesion.js`, se actualiza cada minuto).
+  Cuando un pedido pasa a **CONFIRMADO**, cada administrador activo recibe "Nuevo pedido confirmado"
+  con el empleado, la semana y los platos. Guardar un borrador o volver a confirmar solo para cambiar
+  comentarios no avisa.
 
 ## 5. Errores
 

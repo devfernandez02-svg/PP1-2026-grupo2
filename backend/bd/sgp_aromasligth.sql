@@ -117,16 +117,18 @@ CREATE TABLE pedido_dia (
     REFERENCES plato (id_plato)
 ) ENGINE = InnoDB;
 
--- Notificacion: FUERA DEL ALCANCE MÍNIMO (no tiene pantalla).
--- La tabla está para que la base sea el modelo completo. Si algún día la
--- mapean como entidad, mensaje es TEXT: en Java va con
--- @Column(columnDefinition = "TEXT") para que validate no proteste.
+-- Notificacion: los avisos que cada usuario ve en la campana del encabezado
+-- (pedido confirmado → administradores; apertura y cierre de la ventana de
+-- pedidos → empleados; feriados; consolidado enviado).
+-- mensaje es TEXT: en Java va con @Column(columnDefinition = "TEXT") para que
+-- validate no proteste. leida: si el usuario ya la abrió.
 CREATE TABLE notificacion (
   id_notificacion  BIGINT       NOT NULL AUTO_INCREMENT,
   id_usuario       BIGINT       NOT NULL,
   fecha_envio      DATETIME     NOT NULL,
   asunto           VARCHAR(150),
   mensaje          TEXT,
+  leida            BOOLEAN      NOT NULL DEFAULT FALSE,
   PRIMARY KEY (id_notificacion),
   CONSTRAINT fk_notificacion_usuario FOREIGN KEY (id_usuario)
     REFERENCES usuario (id_usuario)

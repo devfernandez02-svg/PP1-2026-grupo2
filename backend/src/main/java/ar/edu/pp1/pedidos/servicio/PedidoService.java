@@ -34,14 +34,17 @@ public class PedidoService {
     private final MenuPlatoRepository menuPlatos;
     private final DiaNoLaborableRepository feriados;
     private final UsuarioRepository usuarios;
+    private final NotificacionService notificaciones;
 
     public PedidoService(PedidoRepository pedidos, PedidoDiaRepository pedidoDias, MenuPlatoRepository menuPlatos,
-                         DiaNoLaborableRepository feriados, UsuarioRepository usuarios) {
+                         DiaNoLaborableRepository feriados, UsuarioRepository usuarios,
+                         NotificacionService notificaciones) {
         this.pedidos = pedidos;
         this.pedidoDias = pedidoDias;
         this.menuPlatos = menuPlatos;
         this.feriados = feriados;
         this.usuarios = usuarios;
+        this.notificaciones = notificaciones;
     }
 
     @Transactional(readOnly = true)
@@ -97,14 +100,18 @@ public class PedidoService {
         return aDTO(pedido);
     }
 
-    /** Confirma (descuenta stock) y guarda los comentarios. Si ya estaba confirmado, solo actualiza comentarios. */
+    /**
+     * Confirma (descuenta stock) y guarda los comentarios. Si ya estaba confirmado, solo actualiza comentarios.
+     * Cuando el pedido pasa a CONFIRMADO, cada administrador activo recibe una notificación.
+     */
     @Transactional
     public PedidoDTO confirmar(Long usuarioId, Long id, ConfirmarRequest req) {
         Pedido pedido = buscarPropio(usuarioId, id);
         validarEditable(pedido);
         Map<String, String> comentarios = req == null || req.comentarios() == null ? Map.of() : req.comentarios();
+        boolean recienConfirmado = pedido.getEstado() != EstadoPedido.CONFIRMADO;
 
-        if (pedido.getEstado() != EstadoPedido.CONFIRMADO) {
+        if (recienConfirmado) {
             for (PedidoDia linea : pedido.getLineas()) {
                 String plato = linea.getPlato().getNombre();
                 String fecha = linea.getFechaEntrega().format(DD_MM);
@@ -128,7 +135,23 @@ public class PedidoService {
             linea.setComentario(texto.isEmpty() ? null : texto);
         }
         pedido.setEstado(EstadoPedido.CONFIRMADO);
+        if (recienConfirmado) avisarAdministradores(pedido);
         return aDTO(pedido);
+    }
+
+    // "Martín Sosa confirmó su pedido de la semana del 16/11: lunes 16/11 Milanesa con puré; martes 17/11 ..."
+    private void avisarAdministradores(Pedido pedido) {
+        List<PedidoDia> lineas = pedido.getLineas().stream()
+                .sorted(Comparator.comparing(PedidoDia::getFechaEntrega)).toList();
+        if (lineas.isEmpty()) return;
+        String empleado = pedido.getUsuario().getNombreCompleto();
+        String detalle = String.join("; ", lineas.stream()
+                .map(l -> Semana.nombreDia(l.getFechaEntrega()) + " " + l.getFechaEntrega().format(DD_MM)
+                        + " " + l.getPlato().getNombre())
+                .toList());
+        String semana = Semana.lunesDe(lineas.get(0).getFechaEntrega()).format(DD_MM);
+        notificaciones.enviarARol(Rol.ADMINISTRADOR, "Nuevo pedido confirmado",
+                empleado + " confirmó su pedido de la semana del " + semana + ": " + detalle + ".");
     }
 
     /** Baja lógica (CANCELADO): se conserva el historial y el estado ya existe en la base. */
