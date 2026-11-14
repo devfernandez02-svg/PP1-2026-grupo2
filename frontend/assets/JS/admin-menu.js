@@ -801,6 +801,7 @@ async function publicarMenu() {
 
   const acepta = await UI.confirmar(mensaje, { aceptar: 'Publicar' });
   if (!acepta) return;
+  
 
   const boton = document.querySelector('#btn-publicar');
   const lunes = semanaLunes;
