@@ -129,10 +129,16 @@ async function cancelarPedido() {
   );
   if (!acepta) return;
 
+  // Si era un borrador, se vuelve a elegir platos con los mismos días (sin el id: se creará un borrador nuevo).
+  const dias = [...new Set(pedidoActual.items.map(item => item.dia))];
+  const destino = confirmado
+    ? PANTALLA_MIS_PEDIDOS
+    : (dias.length ? `${PANTALLA_REGISTRAR}?dias=${encodeURIComponent(dias.join(','))}` : PANTALLA_REGISTRAR);
+
   try {
     await Api.Pedidos.eliminar(pedidoActual.id);
     UI.aviso('Pedido cancelado', 'exito');
-    setTimeout(() => { window.location.href = PANTALLA_MIS_PEDIDOS; }, 1200);
+    setTimeout(() => { window.location.href = destino; }, 1200);
   } catch (error) {
     UI.aviso(error.message, 'error', 5000);
   }

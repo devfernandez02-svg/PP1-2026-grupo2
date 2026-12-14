@@ -271,7 +271,7 @@ svg {
   border-color: var(--azul);
 }
 
-/* Mientras "Generar" carga, el ícono gira */
+/* Mientras "Actualizar" carga, el ícono gira */
 .btn-generar.esta-cargando svg {
   animation: girar 0.8s linear infinite;
 }
