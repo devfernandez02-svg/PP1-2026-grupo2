@@ -87,6 +87,47 @@ function bloquearDiasPasados(semana) {
   });
 }
 
+// Un día feriado también queda en rojo, con la etiqueta "Feriado", y no se puede elegir.
+// Los feriados los carga el administrador (Pantalla 8); si la consulta falla, la
+// pantalla sigue funcionando igual (el backend vuelve a validar en la Pantalla 3).
+async function bloquearFeriados() {
+  let lista;
+  try {
+    lista = await Api.Feriados.listar(); // GET /api/feriados -> [{ fecha, motivo }]
+  } catch (error) {
+    console.warn('No se pudieron cargar los feriados:', error);
+    return;
+  }
+
+  const feriados = new Map(lista.map(f => [String(f.fecha), f.motivo]));
+  const semana = Utils.semanaDePedido();
+  let huboCambios = false;
+
+  checkboxesDias.forEach(checkbox => {
+    const iso = semana[checkbox.id];
+    const label = document.querySelector(`label[for="${checkbox.id}"]`);
+    if (!iso || !label || !feriados.has(iso) || checkbox.disabled) return;
+
+    if (checkbox.checked) huboCambios = true;
+    checkbox.checked = false;
+    checkbox.disabled = true;
+    label.classList.add('day-label--feriado');
+
+    const etiqueta = document.createElement('span');
+    etiqueta.className = 'day-feriado';
+    etiqueta.textContent = 'Feriado';
+    label.appendChild(etiqueta);
+
+    const motivo = feriados.get(iso);
+    label.dataset.tooltip = `No se puede elegir: el ${fechaCorta(iso)} es feriado` +
+      (motivo ? ` (${motivo})` : '');
+    label.setAttribute('aria-disabled', 'true');
+  });
+
+  // Si el borrador tenía marcado un día que resultó feriado, se actualiza.
+  if (huboCambios) guardarBorrador();
+}
+
 mostrarSemana();
 
 // El id de cada checkbox (lunes, martes, miercoles...) coincide con el
@@ -213,4 +254,7 @@ checkboxesDias.forEach(checkbox => {
 checkboxesDias.forEach(checkbox => {
   checkbox.checked = false;
 });
-if (Sesion.autorizado) restaurarBorrador();
+if (Sesion.autorizado) {
+  restaurarBorrador();
+  bloquearFeriados(); // después del borrador: si un día guardado es feriado, se desmarca
+}
