@@ -1,101 +1,115 @@
-# PP1 2026 — Proyecto Integrador
+# PP1 2026 — Sistema de Gestión de Pedidos de Almuerzo
 
-**Grupo**: [Grupo 2]  
-**Proyecto**: [Sistema de gestion de Pedios Almuerzo]  
+**Grupo 2**
+
 **Integrantes**:
-- [Juan Ignacio Fernandez Vergara]
-- [Gema Lila Firpo]
-- [Francisco Cayetano Pagliano]
-- [Mariano Augusto Lopez]
-- [Agustin Sebastian Solari]
+- Juan Ignacio Fernandez Vergara
+- Gema Lila Firpo
+- Francisco Cayetano Pagliano
+- Mariano Augusto Lopez
+- Agustin Sebastian Solari
+
 ---
+
+## Descripción
+
+Sistema web para que los empleados de una empresa elijan su vianda semanal y para que la administración
+publique el menú y obtenga el consolidado diario para la cocina.
+
+- **Empleado**: se registra, configura los días de asistencia presencial, consulta el menú, arma, modifica,
+  confirma o cancela su pedido, y recibe notificaciones (apertura y cierre de la ventana de pedidos).
+- **Administrador**: administra el menú y los platos (con imagen), el calendario de feriados, la ventana de
+  pedidos semanal, los usuarios (rol y estado) y genera/envía el consolidado diario.
+
+## Tecnologías
+
+| Capa | Tecnología |
+|------|-----------|
+| Frontend | HTML, CSS y JavaScript (sin framework) |
+| Backend | Java 17, Spring Boot 3.3.5 (Web, Data JPA, Validation), BCrypt |
+| Base de datos | MySQL (base `pp1_pedidos`) |
 
 ## Estructura del repositorio
 
 ```
-├── docs/                        → Entregas y documentación del proyecto
-│   ├── entrega-1-analisis.md    → Consigna de la Entrega 1
-│   └── rubrica-entrega-1.md     → Rúbrica de evaluación de la Entrega 1
-├── frontend/                    → Código del frontend (HTML, CSS, JS)
-└── backend/                     → Código del backend (Spring Boot)
+├── backend/                 → API REST (Spring Boot, Maven)
+│   ├── bd/                  → Scripts SQL (esquema, datos de demo, migraciones)
+│   ├── src/main/java/ar/edu/pp1/pedidos/
+│   │   ├── controlador/     → Endpoints REST
+│   │   ├── servicio/        → Reglas de negocio
+│   │   ├── repositorio/     → Acceso a datos (Spring Data JPA)
+│   │   ├── entidad/         → Entidades (una por tabla)
+│   │   ├── dto/             → Objetos que viajan por la red
+│   │   ├── seguridad/       → Token de sesión, interceptor y @SoloAdmin
+│   │   └── config/          → CORS, WebConfig, BCrypt
+│   └── src/main/resources/application.properties
+├── frontend/                → Pantallas 1 a 14 (HTML/CSS/JS) e INTEGRACION-SPRINGBOOT.md
+├── docs/                    → Entregas 1 y 2 (análisis, rúbrica, wireframes)
+└── uploads/                 → Imágenes subidas por el administrador (en ejecución)
 ```
 
-## Cómo usar este template
+## Cómo ejecutarlo
 
-> **"Use this template" no es un fork.** Crea un repo nuevo con esta estructura pero sin historial de commits. Tu repo arranca limpio.
+Requisitos: Java 17+, Maven y MySQL (por ejemplo XAMPP).
 
-> **Un solo integrante del grupo** realiza los pasos 1 a 5. Los demás integrantes clonan el repo después (paso 2) una vez que los datos del grupo ya estén subidos. Esto evita conflictos.
+1. Iniciar MySQL y ejecutar `backend/bd/sgp_aromasligth.sql` (crea la base `pp1_pedidos`).
+2. Opcional: cargar datos de demostración con `backend/bd/datos_demo.sql` (o `datos_demo_expo.sql`).
+   Si la base ya existía de antes, aplicar `backend/bd/migracion_notificaciones_y_ventana.sql`.
+3. Definir la variable de entorno `DB_PASSWORD` con la clave de MySQL. Si no se define queda vacía
+   (el `root` de XAMPP no tiene clave).
+4. Desde `backend/` ejecutar:
+   ```bash
+   mvn spring-boot:run
+   ```
+5. Abrir **http://localhost:8080**, que redirige al login.
 
-### Paso 1 — Crear tu repo a partir del template
+Spring sirve el frontend desde `../frontend`, por lo que front y API comparten origen. También se puede usar
+Live Server (puerto 5500); `CorsConfig` lo autoriza.
 
-1. Entrá a [PP1-2026-proyecto-template](https://github.com/rjruiz-dev/PP1-2026-proyecto-template)
-2. Hacé click en el botón verde **"Use this template"** → **"Create a new repository"**
-3. Completá:
-   - **Owner**: tu cuenta personal de GitHub
-   - **Repository name**: `PP1-2026-grupoX` (reemplazá X por tu número de grupo, ejemplo: `PP1-2026-grupo1`)
-   - **Visibilidad**: **Public**
-4. Click en **"Create repository"**
+Usuarios de prueba (clave `cambiar123`): `laura.gimenez@empresa.com.ar` (administradora) y
+`martin.sosa@empresa.com.ar` (empleado).
 
-### Paso 2 — Clonar e inicializar
+Más detalle en [`frontend/INTEGRACION-SPRINGBOOT.md`](frontend/INTEGRACION-SPRINGBOOT.md).
 
-```bash
-git clone https://github.com/TU-USUARIO/PP1-2026-grupoX.git
-cd PP1-2026-grupoX
-```
+## API REST (resumen)
 
-### Paso 3 — Completar datos del grupo
+| Ruta base | Uso |
+|-----------|-----|
+| `/api/auth` | login, registro, recuperar contraseña, logout |
+| `/api/usuarios` | perfil propio, gestión de usuarios (rol y estado) |
+| `/api/asistencia` | días de asistencia presencial |
+| `/api/menu`, `/api/platos` | menú semanal y catálogo de platos |
+| `/api/pedidos` | pedidos del empleado (crear, modificar, confirmar, cancelar) |
+| `/api/consolidado` | consolidado diario y envío a cocina |
+| `/api/feriados` | días no laborables e impacto en pedidos |
+| `/api/ventana` | ventana de pedidos semanal |
+| `/api/notificaciones` | avisos al usuario |
 
-Editá este `README.md`: reemplazá los campos entre corchetes `[...]` de arriba con los datos reales de tu grupo (nombre, proyecto elegido, integrantes).
+## Pantallas
 
-### Paso 4 — Agregar collaborators
-
-En GitHub: **Settings** → **Collaborators** → **Add people**:
-- Agregar a **cada integrante** del grupo por su usuario de GitHub
-- Agregar al **docente**: `rjruiz-dev` (con rol **Write** — necesario para subir rúbricas, consignas y revisar avances)
-
-### Paso 5 — Primer commit
-
-```bash
-git add .
-git commit -m "docs: completar datos del grupo"
-git push
-```
+| N° | Pantalla | N° | Pantalla |
+|----|----------|----|----------|
+| 1 | Login | 8 | Calendario de feriados |
+| 2 | Configurar asistencia | 9 | Registro de usuario |
+| 3 | Registrar pedido | 10 | Recuperar contraseña |
+| 4 | Resumen del pedido | 11 | Panel de administración |
+| 5 | Generar consolidado | 12 | Gestión de usuarios |
+| 6 | Perfil | 13 | Mis pedidos |
+| 7 | Administrar menú | 14 | Ventana de pedidos |
 
 ## Entregas
 
-Todas las entregas de documentación se encuentran en la carpeta `docs/`.
-
-| Entrega | Archivo | Fecha límite |
-|---------|---------|-------------|
-| Entrega 1 — Análisis del sistema | [`docs/entrega-1-analisis.md`](docs/entrega-1-analisis.md) · [`rúbrica`](docs/rubrica-entrega-1.md) | 30/04/2026 |
-| Entrega 2 — Diseño de interfaces | `docs/entrega-2-diseno.md` | 25/06/2026 |
-| Entrega 3 — Frontend codificado | Carpeta `frontend/` | 03/09/2026 |
-| Entrega 4 — Backend funcional | Carpeta `backend/` | 15/10/2026 |
-
-Cada entrega se sube a **Moodle** como link al repositorio.
+| Entrega | Contenido | Fecha límite |
+|---------|-----------|-------------|
+| 1 — Análisis del sistema | [`docs/1er-entrega/`](docs/1er-entrega/) | 30/04/2026 |
+| 2 — Diseño de interfaces | [`docs/2da-entrega/README.md`](docs/2da-entrega/README.md) | 25/06/2026 |
+| 3 — Frontend codificado | [`frontend/`](frontend/) | 03/09/2026 |
+| 4 — Backend funcional | [`backend/`](backend/) | 15/10/2026 |
 
 ## Convenciones
 
-### Commits
+Commits con [Conventional Commits](https://www.conventionalcommits.org/): `docs:`, `feat:`, `fix:`,
+`style:`, `refactor:`.
 
-Usar [Conventional Commits](https://www.conventionalcommits.org/):
-
-| Prefijo | Uso |
-|---------|-----|
-| `docs:` | Documentación y entregas |
-| `feat:` | Nueva funcionalidad |
-| `fix:` | Corrección de errores |
-| `style:` | Cambios de estilo / CSS |
-| `refactor:` | Refactorización sin cambio de funcionalidad |
-
-### Ramas
-
-La estrategia de ramas evoluciona con las entregas:
-
-| Entregas | Estrategia | ¿Por qué? |
-|----------|-----------|-----------|
-| 1 y 2 (documentación) | Trabajar directo en `main` | Son archivos `.md`, no hay riesgo de romper nada |
-| 3 y 4 (código) | Crear ramas `feature/nombre-descriptivo` y mergear a `main` | El código requiere revisión antes de integrar |
-
-- `main` es siempre la versión estable y entregable del proyecto
-
+Ramas: `main` es siempre la versión estable y entregable. El código se trabaja en ramas
+`feature/nombre-descriptivo` y se integra a `main` mediante merge.
